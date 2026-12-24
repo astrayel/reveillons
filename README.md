@@ -13,7 +13,7 @@ Sans Docker : `npm ci && npm start` (Node ≥ 20.11).
 
 1. Fire TV, navigateur **Silk** : `http://<IP-LAN-du-serveur>:8080/tv`, puis OK sur la télécommande (active le son et le plein écran).
 2. Téléphones, sur le même LAN : scanner le QR code, choisir prénom et avatar.
-3. Le premier connecté est le « chef » 👑 : il lance un tournoi (5/10/15/25 jeux) ou une sélection, et peut mettre en pause, passer, arrêter ou retirer un joueur.
+3. Le premier connecté est le « chef » 👑 : il lance un tournoi (5/10/15/25 jeux) ou une sélection, et peut mettre en pause, passer, arrêter ou retirer un joueur. « Réinitialiser », en bas de son menu, fait quitter tout le monde et efface les scores (⏹ d'abord si un jeu est en cours) ; chacun revient en appuyant sur JOUER.
 
 Le QR code reprend l'URL ouverte par la TV : utiliser l'IP LAN, pas `localhost`. `PUBLIC_URL` permet de la forcer (nom DNS, reverse proxy ; relayer alors `/ws` en WebSocket).
 

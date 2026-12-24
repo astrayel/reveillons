@@ -34,6 +34,7 @@ const wss = new WebSocketServer({
   verifyClient: ({ origin, req }) => !origin || URL.canParse(origin) && new URL(origin).host === req.headers.host,
 });
 const players = new Map();          // id -> { id, name, av, ws }
+const gone = new Set();             // ids retirés : pas de reconnexion automatique, seulement via « JOUER »
 let tv = null;
 const send = (ws, m) => ws?.readyState === 1 && ws.send(JSON.stringify(m));
 const roster = () => send(tv, { t: 'players', list: [...players.values()].map(({ ws, ...p }) => ({ ...p, on: !!ws })) });
@@ -43,10 +44,12 @@ const validAvatar = a => Number.isInteger(a) && a >= 0 && a < 1000
 function join(ws, m) {
   const id = String(m.id).slice(0, 40), name = String(m.name ?? '').replace(/[\p{C}<>]/gu, '').trim().slice(0, 12);
   if (!name || !validAvatar(m.av)) return;
+  if (m.auto && gone.has(id)) return send(ws, { t: 'kicked' });
+  gone.delete(id);
   if (!players.has(id) && players.size >= MAX) {
-    const gone = [...players.values()].find(p => !p.ws);   // une place abandonnée est réattribuée
-    if (!gone) return send(ws, { t: 'full' });
-    players.delete(gone.id);
+    const left = [...players.values()].find(p => !p.ws);   // une place abandonnée est réattribuée
+    if (!left) return send(ws, { t: 'full' });
+    players.delete(left.id);
   }
   const old = players.get(id)?.ws;
   players.set(id, { id, name, av: m.av, ws });
@@ -67,7 +70,10 @@ wss.on('connection', (ws, req) => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== 'object') return;
     if (ws === tv) {
-      if (m.t === 'kick') { const p = players.get(m.id); players.delete(m.id); send(p?.ws, { t: 'kicked' }); return roster(); }
+      if (m.t === 'kick') {              // sans id : tout le monde
+        for (const p of m.id ? [players.get(m.id)] : [...players.values()]) if (p) { players.delete(p.id); gone.add(p.id); send(p.ws, { t: 'kicked' }); }
+        return roster();
+      }
       const { to, ...msg } = m;
       for (const p of to ? [players.get(to)] : players.values()) send(p?.ws, msg);
     } else if (isTv) return;

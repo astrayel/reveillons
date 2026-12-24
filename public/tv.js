@@ -7,7 +7,7 @@ import './games/arena.js'; import './games/adresse.js'; import './games/arcade.j
 const PTS = [10, 8, 6, 5, 4, 3, 2, 1], INTRO = 14, SHOW = 7;
 const store = JSON.parse(localStorage.mj || '{}');
 const S = { ph: 'lobby', t: 0, queue: [], total: 0, seen: store.seen || [], paused: false };
-const saved = Date.now() - (store.at || 0) < 6 * 3600e3 ? store.scores || {} : {};
+let saved = Date.now() - (store.at || 0) < 6 * 3600e3 ? store.scores || {} : {};
 const save = () => { localStorage.mj = JSON.stringify({ seen: S.seen, at: Date.now(), scores: Object.fromEntries(U.map(u => [u.id, u.score])) }); };
 let U = [], g = null, ws, cfg = {}, lost = false;
 const send = m => ws?.readyState === 1 && ws.send(JSON.stringify(m));
@@ -73,7 +73,8 @@ function cmd(m) {
   else if (m.c === 'pause') S.paused = !S.paused;
   else if (m.c === 'skip' && S.total) { S.paused = false; if (S.ph === 'intro') S.t = INTRO; else if (S.ph === 'res') S.t = SHOW; else if (S.ph !== 'lobby' && S.ph !== 'podium') nextGame(); }
   else if (m.c === 'quit') { S.paused = false; S.queue = []; S.total = 0; g = null; go('lobby'); }
-  else if (m.c === 'kick') send({ t: 'kick', id: m.id });
+  else if (m.c === 'reset') { U = []; saved = {}; save(); cmd({ c: 'quit' }); send({ t: 'kick' }); }
+  else if (m.c === 'kick' && m.id) send({ t: 'kick', id: m.id });
 }
 
 // --- réseau

@@ -30,6 +30,9 @@ try {
   // choix juste au bonneteau et à l'estimation : la bonne réponse doit marquer
   for (const id of ['gobelets', 'kim', 'mystere']) { await run(id); await tv.waitForFunction(() => dbg.g.ph === 'ask', null, { timeout: 12000 }); await wait(250); await ph.locator('.opts .key').nth(await tv.evaluate(() => dbg.g.Q.ok)).tap(); await tv.waitForFunction(() => dbg.g.ph === 'rev', null, { timeout: 9000 }); assert.ok(await me('p.score') >= 50, id); await tv.screenshot({ path: `test/out/tv_${id}.png` }); }
   bots(U, 8); await wait(600); assert.equal(await tv.evaluate(() => dbg.U.length), 8, '9e joueur refusé');
-  ph.on('dialog', d => d.accept()); await ph.click('text=⏹'); await ph.waitForSelector('text=Tu es le chef'); 
+  ph.on('dialog', d => d.accept()); await ph.click('text=⏹'); await ph.waitForSelector('text=Tu es le chef');
+  await ph.click('text=Réinitialiser'); await ph.waitForSelector('text=JOUER'); await wait(200); assert.deepEqual(await tv.evaluate(() => [dbg.U.length, dbg.S.ph, Object.keys(JSON.parse(localStorage.mj).scores).length]), [0, 'lobby', 0], 'réinitialisation');
+  await ph.reload(); await ph.waitForSelector('text=appuie sur JOUER'); assert.equal(await tv.evaluate(() => dbg.U.length), 0, 'pas de retour automatique');
+  await ph.click('button:text-is("JOUER")'); await ph.waitForSelector('text=Tu es le chef'); await wait(200); assert.deepEqual(await tv.evaluate(() => dbg.U.map(u => u.score)), [0], 'retour volontaire');
 } catch (e) { errs.push(e.stack); await shot('erreur'); }
 console.log(errs.length ? 'ERREURS\n' + errs.join('\n') : 'OK'); await br.close(); srv.kill(); process.exit(errs.length ? 1 : 0);

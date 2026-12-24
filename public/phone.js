@@ -11,19 +11,19 @@ const buzz = ms => navigator.vibrate?.(ms);
 
 function connect() {
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
-  ws.onopen = () => { if (!editing) join(); };
+  ws.onopen = () => { if (!editing) join(true); };
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.t === 'buzz') buzz(m.ms);
     else if (m.t === 'joined') { if (!m.tv) render({ k: 'wait', msg: 'En attente de la TV…' }); }
     else if (m.t === 'full') { editing = true; joinPage('Partie complète (8 joueurs) — réessaie plus tard'); }
-    else if (m.t === 'kicked') { editing = true; joinPage('Tu as été retiré de la partie'); }
+    else if (m.t === 'kicked') { editing = true; joinPage('La partie est terminée pour toi — appuie sur JOUER pour revenir'); }
     else if (m.t === 'v') render(m);
   };
   ws.onclose = e => { if (e.code === 4000) { dead = true; bar.hidden = true; return center(h('p', { textContent: 'Partie ouverte dans un autre onglet' }), h('button', { textContent: 'Jouer ici', onclick: () => location.reload() })); } if (!editing) center(h('p', { textContent: 'Reconnexion…' })); setTimeout(connect, 1000); };
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !dead && ws.readyState > 1) location.reload(); });
-const join = () => { localStorage.me = JSON.stringify(me); send({ t: 'join', ...me }); };
+const join = auto => { localStorage.me = JSON.stringify(me); send({ t: 'join', ...me, auto }); };
 
 // --- profil
 function joinPage(msg) {
@@ -69,6 +69,7 @@ function lobby(m) {
     h('div', { className: 'row' }, ...[5, 10, 15, 25].map(n => h('button', { className: 'main', textContent: n + ' jeux', onclick: () => cmd('start', { n }) }))), emos(),
     ...[...new Set(m.games.map(g => g.cat))].flatMap(cat => [h('h2', { textContent: cat }), h('div', { className: 'row' }, ...chips.filter(b => b.cat === cat).map(b => (b.style.flexGrow = 0, b)))]),
     h('h2', { textContent: 'Retirer un joueur' }), h('div', { className: 'row' }, ...m.players.filter(p => p.id !== me.id).map(p => h('button', { className: 'chip warn', textContent: p.name, onclick: () => confirm(`Retirer ${p.name} ?`) && cmd('kick', { id: p.id }) }))),
+    h('button', { className: 'warn', textContent: '🔄 Réinitialiser : faire quitter tout le monde', onclick: () => confirm('Faire quitter tous les joueurs et effacer les scores ?') && cmd('reset') }),
     h('div', { className: 'sticky' }, btn)));
 }
 
