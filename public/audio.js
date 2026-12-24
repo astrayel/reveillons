@@ -1,62 +1,41 @@
-// Sons et musique 100 % synthétisés (mélodies du domaine public).
-let ac, out, timer, song, pos, next;
-const hz = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); return 440 * 2 ** (({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + !!m[2] + (m[3] - 4) * 12 - 9) / 12); };
-const parse = s => s.trim().split(/\s+/).map(x => { const [n, d] = x.split('/'); return [n === '-' ? 0 : hz(n), +d || 1]; });
-export const JINGLE = 'E5 E5 E5/2 E5 E5 E5/2 E5 G5 C5/1.5 D5/.5 E5/4 F5 F5 F5/1.5 F5/.5 F5 E5 E5 E5/.5 E5/.5 E5 D5 D5 E5 D5/2 G5/2 E5 E5 E5/2 E5 E5 E5/2 E5 G5 C5/1.5 D5/.5 E5/4 F5 F5 F5/1.5 F5/.5 F5 E5 E5 E5/.5 E5/.5 G5 G5 F5 D5 C5/4';
-const CAROLS = [[JINGLE, 200],
-  ['G4 C5/.75 C5/.25 C5/1.5 D5/.5 E5/.75 E5/.25 E5/1.5 E5/.5 D5/.5 E5/.5 F5 B4 D5 C5/2 G4 C5/.75 C5/.25 C5/1.5 D5/.5 E5/.75 E5/.25 E5/1.5 E5/.5 D5/.5 E5/.5 F5 B4 D5 C5/2 -', 100],
-  ['G4/1.5 A4/.5 G4 E4/3 G4/1.5 A4/.5 G4 E4/3 D5/2 D5 B4/3 C5/2 C5 G4/3 A4/2 A4 C5/1.5 B4/.5 A4 G4/1.5 A4/.5 G4 E4/3 A4/2 A4 C5/1.5 B4/.5 A4 G4/1.5 A4/.5 G4 E4/3 D5/2 D5 F5/1.5 D5/.5 B4 C5/3 E5/3 C5 G4 E4 G4/1.5 F4/.5 D4 C4/3', 110]];
+// Lecture de la bande-son générée par tools/compose.py (public/audio). Un seul morceau à la fois, en boucle, avec fondu.
+let ac, out, musicBus, index, sfxBuf, cur, wanted = null, lastCarol = -1;
+const last = {}, buffers = new Map();
+const CAROLS = ['jingle', 'tannenbaum', 'deck', 'silent', 'wewish', 'carol', 'joy'];
+const load = name => fetch(`/audio/${name}.ogg`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b));
+const get = name => { if (!buffers.has(name)) { buffers.set(name, load(name)); if (buffers.size > 5) buffers.delete(buffers.keys().next().value); } return buffers.get(name); }; // mémoire bornée
 
-export function unlock() {
-  ac ??= new (window.AudioContext || window.webkitAudioContext)();
-  if (!out) { out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination); }
-  return ac.resume();
+export async function unlock() {
+  if (ac) return ac.resume();
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 4; comp.connect(ac.destination);
+  out = ac.createGain(); out.gain.value = .9; out.connect(comp); musicBus = ac.createGain(); musicBus.gain.value = .5; musicBus.connect(comp);
+  ac.resume(); index = await fetch('/audio/index.json').then(r => r.json()); sfxBuf = await load('sfx');
+  if (wanted) { const w = wanted; wanted = null; music(w); }
 }
-export function note(f, d = .1, type = 'square', v = .15, at = 0, slide = 0) {
-  if (!out || ac.state !== 'running') return;
-  const t = at || ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t);
-  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
-  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
-  o.connect(g).connect(out); o.start(t); o.stop(t + d);
+function play(k, { v = 1, rate = 1, at = 0 } = {}) {
+  const s = sfxBuf && index.sfx[k]; if (!s || ac.state !== 'running') return;
+  const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = sfxBuf; n.playbackRate.value = rate; g.gain.value = v; n.connect(g).connect(out); n.start(at || ac.currentTime, s[0], s[1]);
 }
-let noiseBuf;
-function noise(d, v) {
-  if (!out || ac.state !== 'running') return;
-  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const b = noiseBuf.getChannelData(0); for (let i = 0; i < b.length; i++) b[i] = Math.random() * 2 - 1; }
-  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
-  s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(80, t + d);
-  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
-  s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + d);
-}
-const arp = (fs, step, type = 'triangle', v = .25) => fs.forEach((f, i) => note(f, step * 2.5, type, v, out && ac.currentTime + .01 + i * step));
-const FX = {
-  tap: () => note(520, .05), jump: () => note(300, .15, 'square', .08, 0, 700), hit: () => note(200, .12, 'sawtooth', .15, 0, 70),
-  coin: () => arp([988, 1319], .06, 'square', .09), bad: () => note(180, .3, 'sawtooth', .15, 0, 90), boom: () => noise(.5, .6),
-  shoot: () => note(900, .1, 'square', .06, 0, 200), tick: () => note(700, .08, 'triangle', .3), go: () => note(1200, .4, 'triangle', .35),
-  out: () => { note(500, .5, 'sawtooth', .15, 0, 60); noise(.3, .3); }, win: () => arp([523, 659, 784, 1047, 784, 1047], .11),
+const VOL = { tap: .4, tick: .7, coin: .6, jump: .5, shoot: .45, hit: .7, whoosh: .6, pop: .5 }, VARY = ['tap', 'hit', 'jump', 'shoot', 'pop', 'boom'];
+export const snd = k => {
+  const n = performance.now(); if (n - (last[k] || 0) < 45) return; last[k] = n;
+  play(k, { v: VOL[k] ?? .8, rate: VARY.includes(k) ? .92 + Math.random() * .16 : 1 });
+  if (['win', 'end', 'boom'].includes(k) && ac) { const g = musicBus.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(.22, t, .03); g.setTargetAtTime(.5, t + .7, .3); }   // la musique s'efface
 };
-let last = {};
-export const snd = k => { const n = performance.now(); if (n - (last[k] || 0) > 45) { last[k] = n; FX[k]?.(); } };
-
-function gameLoop(seed) {               // boucle chiptune différente pour chaque jeu
-  const scale = [[0, 2, 4, 7, 9], [0, 3, 5, 7, 10], [0, 2, 3, 7, 8], [0, 2, 5, 7, 9]][seed % 4], base = 196 * 2 ** ((seed * 5 % 12) / 12);
-  let r = seed * 7919 + 13; const rand = () => (r = r * 16807 % 2147483647) / 2147483647;
-  const bar = Array.from({ length: 16 }, () => rand() < .7 ? base * 2 * 2 ** (scale[rand() * 5 | 0] / 12) : 0);
-  return [0, 5, 7, 0].flatMap(tr => bar.map(f => [f * 2 ** (tr / 12), .5]));
+export const bell = (f, v = .8) => play('bell', { v, rate: f / 523.25 });
+export const carol = () => { lastCarol = (lastCarol + 1) % CAROLS.length; return CAROLS[lastCarol]; };
+export async function music(name) {               // nom de morceau, ou null pour le silence
+  if (name === wanted && name !== 'carols') return; wanted = name; if (!ac || !index) return;
+  const old = cur; cur = null; if (old) { old.g.gain.setTargetAtTime(0, ac.currentTime, name ? .15 : .03); old.n.stop(ac.currentTime + .8); old.n.onended = null; }
+  if (!name) return;
+  const list = name === 'carols', track = list ? carol() : name, buffer = await get(track).catch(() => null);
+  if (!buffer || wanted !== name || cur) return;
+  const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = buffer; n.loop = true; n.loopEnd = index.music[track]; g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(1, ac.currentTime + .25);
+  n.connect(g).connect(musicBus); n.start(); cur = { n, g };
+  if (list) { n.stop(ac.currentTime + index.music[track] * 2); g.gain.setTargetAtTime(0, ac.currentTime + index.music[track] * 2 - 1.5, .4); n.onended = () => { if (wanted === 'carols') { cur = null; music('carols'); } }; }
 }
-export function music(kind, seed = 0) { // 'carol' | 'game' | null
-  clearInterval(timer); if (!kind || !out) return;
-  const start = () => { let bpm; if (kind === 'carol') { const [s, b] = CAROLS[seed++ % CAROLS.length]; song = parse(s); bpm = b; } else { song = gameLoop(seed); bpm = 120 + seed % 5 * 12; } song.beat = 60 / bpm; pos = 0; };
-  start(); next = ac.currentTime + .1;
-  timer = setInterval(() => {
-    while (next < ac.currentTime + .2) {
-      if (next < ac.currentTime - 1) next = ac.currentTime;
-      const [f, d] = song[pos], len = d * song.beat;
-      if (f) { note(f, len * 1.1, 'triangle', kind === 'carol' ? .16 : .08, next); if (pos % 2 === 0) note(f / 4, len, 'square', .035, next); }
-      next += len;
-      if (++pos >= song.length) { if (kind === 'carol') { start(); next += 1; } else pos = 0; }
-    }
-  }, 50);
-}
-export const melody = parse;
+export const preload = name => { if (ac && index) get(name).catch(() => {}); };
+export const JINGLE = 'E5 E5 E5/2 E5 E5 E5/2 E5 G5 C5/1.5 D5/.5 E5/4 F5 F5 F5/1.5 F5/.5 F5 E5 E5 E5/.5 E5/.5 E5 D5 D5 E5 D5/2 G5/2 E5 E5 E5/2 E5 E5 E5/2 E5 G5 C5/1.5 D5/.5 E5/4 F5 F5 F5/1.5 F5/.5 F5 E5 E5 E5/.5 E5/.5 G5 G5 F5 D5 C5/4';
+const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+export const melody = s => s.split(' ').map(x => { const [n, d] = x.split('/'); return [440 * 2 ** ((SEMI[n[0]] + (n[1] - 4) * 12 - 9) / 12), +d || 1]; });
