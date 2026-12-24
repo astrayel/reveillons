@@ -7,14 +7,15 @@ import QRCode from 'qrcode';
 
 const { PORT = 8080, PUBLIC_URL = '', WIFI_SSID = '', WIFI_PASS = '' } = process.env;
 const ROOT = path.join(import.meta.dirname, 'public');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ogg': 'audio/ogg' };
+const BINARY = /^(image\/webp|font|audio)/;        // médias : mis en cache une journée, sans charset
 const MAX = 8;
 const esc = s => s.replace(/([\\;,":])/g, '\\$1');
 const wifi = WIFI_SSID && `WIFI:T:${WIFI_PASS ? 'WPA' : 'nopass'};S:${esc(WIFI_SSID)};P:${esc(WIFI_PASS)};;`;
 
 const server = http.createServer(async (req, res) => {
   const reply = (code, type, body) => res.writeHead(code, {
-    'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' }).end(body);
+    'Content-Type': BINARY.test(type) ? type : `${type}; charset=utf-8`, 'Cache-Control': BINARY.test(type) ? 'max-age=86400' : 'no-cache', 'X-Content-Type-Options': 'nosniff' }).end(body);
   try {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/config') return reply(200, 'application/json', JSON.stringify({ url: PUBLIC_URL, ssid: WIFI_SSID }));

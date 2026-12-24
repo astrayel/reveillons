@@ -28,22 +28,32 @@ Le QR code reprend l'URL ouverte par la TV : utiliser l'IP LAN, pas `localhost`.
 |---|---|
 | `server.js` | Statique, QR codes, relais WebSocket. Pas d'état de jeu ni d'écriture disque ; selfies en RAM. |
 | `public/tv.js` | Déroulé (salon → consigne → jeu → résultats → podium), scores, rendu adaptatif 1080p → 540p |
-| `public/engine.js` | Dessin, physique, `Round` (une manche), `qcm` (squelette des jeux à questions) |
+| `public/engine.js` | Dessin (volumes précalculés et mis en cache), physique, `Round` (une manche), `qcm` (squelette des jeux à questions) |
 | `public/games/*.js` | Les jeux ; `data.js` contient les questions |
 | `public/phone.js` | Profil et manettes (joystick, flèches, boutons, tir glissé, dessin, choix, curseur) |
-| `public/avatars.js` | 129 personnages originaux composés de pièces SVG |
+| `public/avatars.js` | 133 personnages composés de pièces SVG, avec expressions |
+| `public/scenes.js` | Décors : une image fixe précalculée par scène, plus quelques éléments animés |
+| `public/audio.js`, `public/audio/` | Lecture des 19 musiques et des bruitages |
+| `tools/compose.py` | Partitions et synthèse → `public/audio` (`python3 tools/compose.py` ; numpy, scipy, ffmpeg) |
+| `tools/emoji.mjs` | Copie dans `public/emoji` les images des émojis cités dans le code |
 
 Pas d'authentification : à garder sur le LAN. Les WebSockets d'une autre origine sont refusés.
 
 ### Ajouter un jeu
 
 ```js
-game({ id: 'x', name: 'Nom', icon: '🎲', rule: 'Consigne', bg: [200, 260], mode: 'score' /* ou 'last' */, time: 45,
+game({ id: 'x', name: 'Nom', icon: '🎲', rule: 'Consigne', bg: 'village' /* scenes.js */, mu: 'rush' /* public/audio */, mode: 'score' /* ou 'last' */, time: 45,
   pad: { stick: 1, btns: ['A'] }, init(g) {}, tick(g, dt) {}, down(g, p, touche) {}, draw(g) {} });
 ```
+
+`still(g, 'clé', () => …)` dessine une seule fois un élément fixe de la manche. Un émoji sans image embarquée s'affiche avec celui du système ; pour ajouter les images manquantes, extraire `npm pack @lobehub/fluent-emoji-3d` puis `node tools/emoji.mjs <extrait>/package/assets`.
 
 `/tv?debug` expose `dbg.run('x')` et `dbg.speed` dans la console.
 
 ### Tests
 
-`npm run bots -- http://IP:8080/ 7` ajoute 7 joueurs simulés : utile pour essayer seul. `npm test` nécessite Playwright (parcours téléphone, puis tous les jeux en accéléré).
+`npm run bots -- http://IP:8080/ 7` ajoute 7 joueurs simulés : utile pour essayer seul. `npm test` nécessite Playwright (parcours téléphone, puis tous les jeux en accéléré). `node test/scenes.js` capture tous les décors dans `test/out`.
+
+## Licences tierces
+
+Objets 3D : Microsoft Fluent Emoji (MIT). Polices : Lilita One et Fredoka (OFL 1.1). Textes dans `public/THIRD_PARTY.txt`, à conserver en cas de redistribution.
