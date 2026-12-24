@@ -1,0 +1,35 @@
+// Parcours réel : profil, selfie, chef, manettes tactiles, reconnexion. Captures dans test/out/tel_*.png
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { bots } from './bots.js';
+const { chromium, devices } = createRequire('/')('playwright'), PORT = process.env.PORT || 8098, U = `http://127.0.0.1:${PORT}/`, wait = ms => new Promise(r => setTimeout(r, ms));
+mkdirSync('test/out', { recursive: true }); const srv = spawn('node', ['server.js'], { env: { ...process.env, PORT, WIFI_SSID: 'Maison', WIFI_PASS: 'x;y' }, stdio: 'inherit' }); await wait(600);
+const br = await chromium.launch(), errs = [], tv = await br.newPage({ viewport: { width: 1280, height: 720 } }), cx = await br.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined }), ph = await cx.newPage();
+for (const p of [tv, ph]) p.on('pageerror', e => errs.push(e.stack));
+const shot = n => ph.screenshot({ path: `test/out/tel_${n}.png` }), cdp = await cx.newCDPSession(ph);
+const touch = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+try {
+  await tv.goto(U + 'tv?debug'); await tv.click('#go'); await ph.goto(U); await shot('profil');
+  await tv.screenshot({ path: 'test/out/tv_vide.png' }); await ph.fill('input[type=text]', 'Renée <b>'); await ph.setInputFiles('input[type=file]', 'test/out/tv_vide.png');
+  await ph.waitForFunction(() => document.querySelector('.page img').src.startsWith('data:image/jpeg')); await ph.click('text=JOUER'); await ph.waitForSelector('text=Tu es le chef'); await shot('chef');
+  const bs = bots(U, 3); await wait(800); await tv.screenshot({ path: 'test/out/tv_salon.png' }); assert.equal(await tv.evaluate(() => dbg.U.length), 4);
+  await ph.click('text=5 jeux'); await ph.waitForSelector('text=PRÊT !'); await shot('consigne'); await wait(500); await tv.screenshot({ path: 'test/out/tv_consigne.png' }); await ph.click('text=PRÊT !');
+  await tv.waitForFunction(() => dbg.S.ph === 'play', null, { timeout: 15000 }); console.log('tournoi lancé :', await tv.evaluate(() => dbg.g.def.id));
+  await ph.click('text=⏯'); await wait(200); assert.ok(await tv.evaluate(() => dbg.S.paused)); await ph.click('text=⏯');
+  const me = f => tv.evaluate(`(p => ${f})(dbg.g.P.find(p => p.u.slot === 0))`);
+  const run = async id => { await tv.evaluate(id => { dbg.run(id); dbg.S.t = 2.9; }, id); await wait(500); };
+  await run('tanks'); await touch('touchStart', [90, 500]); await touch('touchMove', [150, 500]); await wait(150); assert.ok(await me('p.sx') > .8, 'joystick'); await shot('joystick');
+  await touch('touchStart', [150, 500], [300, 500]); await wait(150); assert.ok(await me('p.sx') > .8 && await me('p.b[0]'), 'multitouch'); await touch('touchEnd'); await wait(150); assert.equal(await me('p.sx'), 0); assert.equal(await me('p.b[0]'), false);
+  await run('chamboule'); await touch('touchStart', [190, 600]); await touch('touchMove', [220, 450]); await wait(100); await shot('lancer'); await touch('touchEnd'); await wait(100); assert.ok(await tv.evaluate(() => dbg.g.bs.some(b => b.p.u.slot === 0)), 'lancer');
+  await run('cercle'); await touch('touchStart', [320, 400]); for (let i = 1; i <= 40; i++) { const a = i / 40 * 6.283; await touch('touchMove', [190 + 130 * Math.cos(a), 400 + 130 * Math.sin(a)]); await wait(15); } await shot('dessin'); await touch('touchEnd'); await wait(150); const sc = await me('p.score'); console.log('cercle', sc); assert.ok(sc > 85);
+  await run('tetris'); await shot('tetris'); await run('taupes'); await shot('grille'); await run('estimation'); await wait(400); await shot('curseur'); await run('quiz'); await wait(300); await shot('quiz');
+  await ph.locator('.opts .key').nth(1).tap(); await wait(150); assert.equal(await me('p.c'), 1);
+  await ph.reload(); await ph.waitForSelector('.opts'); assert.equal(await tv.evaluate(() => dbg.U.length), 4, 'reconnexion sans doublon');
+  // choix juste au bonneteau et à l'estimation : la bonne réponse doit marquer
+  for (const id of ['gobelets', 'kim', 'mystere']) { await run(id); await tv.waitForFunction(() => dbg.g.ph === 'ask', null, { timeout: 12000 }); await wait(250); await ph.locator('.opts .key').nth(await tv.evaluate(() => dbg.g.Q.ok)).tap(); await tv.waitForFunction(() => dbg.g.ph === 'rev', null, { timeout: 9000 }); assert.ok(await me('p.score') >= 50, id); await tv.screenshot({ path: `test/out/tv_${id}.png` }); }
+  bots(U, 8); await wait(600); assert.equal(await tv.evaluate(() => dbg.U.length), 8, '9e joueur refusé');
+  ph.on('dialog', d => d.accept()); await ph.click('text=⏹'); await ph.waitForSelector('text=Tu es le chef'); 
+} catch (e) { errs.push(e.stack); await shot('erreur'); }
+console.log(errs.length ? 'ERREURS\n' + errs.join('\n') : 'OK'); await br.close(); srv.kill(); process.exit(errs.length ? 1 : 0);

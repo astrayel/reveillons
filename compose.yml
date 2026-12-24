@@ -1,0 +1,14 @@
+services:
+  reveillon:
+    build: .
+    image: reveillon-party
+    ports: ["${PORT:-8080}:8080"]
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-}   # vide = URL utilisée par la TV
+      WIFI_SSID: ${WIFI_SSID:-}     # facultatif : QR code Wi-Fi dans le salon
+      WIFI_PASS: ${WIFI_PASS:-}
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
