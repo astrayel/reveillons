@@ -186,7 +186,7 @@ def aurore():
         v, f = [], []
         for i in range(121): x = -30 + 60 * i / 120; y = 26 + j + sin(i * .16 + j * 2) * 2; z = 1.2 + j * 2.1 + sin(i * .1 + j * 1.7) * 1.5 + sin(i * .23 + j) * .5; v += [(x, y, z), (x + 1.2, y, z + 4.5 + sin(i * .13 + j * 3) * 1.6)]
         f = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(120)]; me = bpy.data.meshes.new('a'); me.from_pydata(v, [], f); o = bpy.data.objects.new('a', me); lib.sc.collection.objects.link(o); me.materials.append(m); o.visible_shadow = False
-    land(lambda x, y: -2.72, 'i:2a6aa8', (-20, 20), (-4, 14), 4); land(lambda x, y: -2.95 + max(0, abs(x) - 4.6 + sin(y * 2 + x) * .3) * .55, SNOW, (-14, 14), (-5, 8), 160)
+    land(lambda x, y: -2.72, 'i:2a6aa8', (-20, 20), (-9, 14), 4); land(lambda x, y: -2.95 + max(0, abs(x) - 4.6 + sin(y * 2 + x) * .3) * .55, SNOW, (-14, 14), (-5, 8), 160)
     for x, y, s in ((-5.9, 1, .75), (5.8, .6, .85), (3.4, 6, .6), (-3, 7, .7)): put('floe', x, y, -2.6, s, x * 30, f=floe)
     cam()
 
@@ -197,8 +197,8 @@ def floe(): M([C(0, 0, 0, 1.3, .4, None, 1.15, n=7, bevel=.1), X(.2, .1, .2, 1.1
 @scene
 def toits():
     sky([(0, 'e08aa8'), (.45, '7a4aa0'), (1, '140e48')]); night((3.2, 1.5, .95))
-    for i in range(3): put('🦌', 8.6 - i * 1.5, 25, 4.9 - i * .25, .7, P['🦌'][1][2])
-    put('🛷', 10.6, 25, 4.9, .8, P['🛷'][1][2])
+    for i in range(3): put('🦌', 7.4 - i * 1.35, 21, 4.3 - i * .22, .62, P['🦌'][1][2])
+    put('🛷', 9.1, 21, 4.35, .72, P['🛷'][1][2])
     def roof(c):
         def f():
             w, d = 3.4, 3; X(0, 0, -1.6, w - .3, d, 3, 'c:' + c, .03); a = 40

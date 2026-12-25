@@ -21,5 +21,5 @@ for (const [i, id] of (await tv.evaluate(() => dbg.games.map(d => d.id))).entrie
   const r = await tv.evaluate(() => ({ t: dbg.g.t.toFixed(1), T: dbg.g.T, s: dbg.S.res.map(r => `${r.rank}:${+r.p.score.toFixed(1)}`).join(' '), bad: dbg.S.res.some(r => !Number.isFinite(r.p.score) || !Number.isFinite(r.pts)) }));
   if (r.bad) errs.push(`${id}: score invalide`); if (r.T > 60) errs.push(`${id}: > 60 s`); console.log(id.padEnd(12), r.t.padStart(5), r.s);
 }
-await tv.evaluate(() => { dbg.speed = 1; }); await wait(3500); await tv.screenshot({ path: 'test/out/_resultats.png' }); await wait(7000); await tv.screenshot({ path: 'test/out/_podium.png' });
+await tv.evaluate(() => { dbg.speed = 1; }); await wait(3500); await tv.screenshot({ path: 'test/out/_resultats.png' }); await wait(11500); await tv.screenshot({ path: 'test/out/_podium.png' });
 console.log(errs.length ? 'ERREURS\n' + [...new Set(errs)].join('\n') : 'OK'); bs.forEach(b => b.ws.close()); await br.close(); srv.kill(); process.exit(errs.length ? 1 : 0);
