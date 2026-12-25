@@ -1,0 +1,139 @@
+# Noël
+Père Noël;h:f6c39a;santa:d8202c;beard:fff;suit:d8202c:fc3;eyes:39c;blush:e55;brow:fff;hnose:f6c39a
+Mère Noël;h:ffdcc4;curls:eef;santa:d8202c;specs:c93;robe:d8202c:fff;blush:f77;fem:3a7;lips:d35;hnose:ffdcc4
+Lutin malin;h:f6c39a;elf:2a9d4a;tunic:2a9d4a:a63;blush:f77;eyes:3a7;grin;hnose:f6c39a
+Lutine;h:8a5636;tails:5a3018;elf:d8303a:fc3;tunic:d8303a:fc3;fem:842;smile;hnose:8a5636
+Renne au nez rouge;dog:a5683c:7a4522;antl:8a5a34;dots;nose:e8202c;scarf:2a9d4a;body:a5683c;smile
+Bonhomme de neige;snow:eef5ff;dots;carrot:f58220;top:2a2438;scarf:d8303a;smile
+Pain d’épices;ginger:c0742f;dots;smile;bow:e33;stripes:c0742f:fff
+Sapin enchanté;tree:2a8f45;dots;smile
+Ours polaire;bear:e8f0fb:bcd;dots;snout:234;bobble:2c6fc9;scarf:2c6fc9
+Chat de Noël;cat:8d93a5;eyes:5b3;muzz:f79;santa:d8202c;scarf:2a9d4a;body:8d93a5
+Casse-noisette;h:f6c39a;police:c8202c;stache:3a2414;grin;armor:c8202c:fc3;blush:e33;eyes:36c
+Flamme de cheminée;fire:f2551c;dots;grin
+Étoile du sapin;star:fcc419;dots;grin;santa:d8202c
+Pingouin frileux;peng:2b3a5e;dots;beak:f59a1c;bobble:e03a5a;scarf:e03a5a;body:2b3a5e
+Skieuse;h:f6c39a;lhair:c8702a;bobble:8a4fd0;gog:e33;fem:47a;grin;hoodie:8a4fd0;hnose:f6c39a
+Yéti;round:cfe6f7;mane:cfe6f7;eyes:28c;fang;horns:8aa0b8;body:cfe6f7
+Écureuil givré;fox:b8652c;dots;muzz:532;muffs:f7a;scarf:3a9bd8;body:b8652c
+# Jeux vidéo
+Plombière;h:f6c39a;lhair:5a3018;cap:1f9d55;fem:36c;overall:2c5fc9:1f9d55;grin;hnose:f6c39a
+Héros cubique;cube:e8b088;dots;hair:6a3c1c;smirk;body:2f7fd0
+Slime bleu;slime:3aa0ff;dots;smile
+Slime rose;slime:ff6fb5;dots;ooh;bow:fff
+Champi;shroom:9a45dc;dots;smile
+Ninja de la nuit;h:f6c39a;band:2a2c4a;hood:23253f;body:23253f;nomouth
+Kunoichi;h:ffdcc4;band:c22a4a:285;hood:a81f3c;body:a81f3c;nomouth
+Commando;h:c98a5a;bandana:4a7a35;angry:532;goatee:2a1a12;armor:4a7a35;frown;hnose:c98a5a
+Elfe archer;h:f6c39a;lhair:f0cc66;elf:2c8f45:fc3;eyes:2a8;tunic:2c8f45;smirk
+Mage de glace;h:ffdcc4;lhair:a8dcff;wiz:2a7fd0:dff;fem:2af;robe:2a7fd0:dff;smile
+Envahisseur;cube:6add4a;glow:f33;grid;ant:6add4a
+Karatéka;h:f6c39a;tunic:f4f4fa:222;hband:e33;spiky:2a2030;angry:532;smirk;hnose:f6c39a
+Mécano mecha;bot:f08030;lens:3ef;grid;armor:f08030
+Cube grincheux;cube:e8403c;angry:300;frown
+Pilote turbo;h:c98a5a;helm:f58020:fff;shades:223;spacesuit:f58020;smirk
+Exploratrice;h:f6c39a;lhair:6a3c20;bangs:6a3c20;gem:3cf;fem:3a7;tunic:2f9a8f;grin;hnose:f6c39a
+Championne;h:8a5636;bun:2a1a20;fem:532;chest:d8303a:fc3;grin;hnose:8a5636
+Spectre cyan;ghost:3fd6dc;eyes:23a;ooh
+Spectre corail;ghost:ff8468;eyes:23a;smile
+Hérisson éclair;spines:4a35c8;round:7a62e8;eyes:2a5;grin;body:4a35c8
+Dragonnet;cat:4db35a:fd8;horns:fcd34a;eyes:f80;fang;bwings:2f8a48;belly:4db35a:fe9
+Bloc doré;cube:fcc02a;dots;grin
+Comète;star:ffb020;eyes:36c;smile;aura:fd6
+# Cinéma
+Archéologue;h:f6c39a;fed:8a5a30:432;stub:532;coat:a8783c;scar:b55;eyes:573;smirk;hnose:f6c39a
+Agent secret;h:ffdcc4;hair:3a2418;shades:181820;tux:1c1c2a:111;smirk;hnose:ffdcc4
+Pirate borgne;h:f6c39a;pir:2a2438;patch:1c1820;beard:5a3018;coat:a8283c;eyes:3a7
+Capitaine corsaire;h:c98a5a;bandana:c8283c;goatee:2a1a14;lhair:3a2418;coat:5a3a24;eyes:532;grin;hnose:c98a5a
+Vampire;h:dcdcf2;hair:1c1a2e;eyes:e22;fang;cape:7a1030:e33;tux:1c1a2e:e33
+Momie;round:e6d9b8;wrap:cbb98c;glow:6f6;nomouth;stripes:cbb98c:e6d9b8
+Créature du labo;h:86b878;bolts:9ab;brow:2a3a28;hair:1c2420;sleepy:573;grid;suit:39425a:353
+Loup-garou;fox:6a5648;mane:55443a;angry:fc3;fang;chest:6a5648:a33
+Astronaute;h:f6c39a;hair:6a4424;dome:dfe8f5;spacesuit:eef2fa;eyes:36c;grin;hnose:f6c39a
+Commandante stellaire;h:8a5636;bun:2a1a20;visor:35d8ff;spacesuit:3a55b8:fc3;lips:c35
+Robot doré;bot:dba62a;lens:fe8;grid;armor:dba62a:fff
+Droïde bleu;bot:3a78d8;cyc:e33;grid;armor:3a78d8
+Alien gris;alien:98a898;big:1a1428;smile;body:556
+Alien vert;alien:74d048;big:1a1428;ooh;spacesuit:9ad
+Détective noir;h:f6c39a;fed:4a4e66:223;coat:7a6a55;stache:3a2a20;eyes:573;hnose:f6c39a
+Cow-boy;h:c98a5a;cow:a06030;tunic:3a6ab8:852;stache:5a3420;eyes:36c;scarf:d33
+Shérif;h:8a5636;cow:3a3040;tunic:8a5a34:fc3;goatee:1c1418;eyes:532;smirk;hnose:8a5636
+Gladiatrice;h:c98a5a;lhair:5a3018;helm:d0a040;fem:573;armor:b88a3a;smirk
+Requin;round:6a90b0;eyes:234;fang;fin:6a90b0;belly:6a90b0
+Gorille géant;bear:4a4450:998;angry:a52;brow:2a2430;fang;chest:4a4450:852
+Dino;frog:4aa83a;frogeye:e80;fang;horns:2f7a2a;belly:4aa83a:fe9
+Super-héroïne;h:f6c39a;lhair:b8302a;band:2a4fc8:3a7;cape:e3303a;hero:2a4fc8;grin;hnose:f6c39a
+Justicier masqué;h:f6c39a;band:16161f:47a;hood:2c3050;cape:16161f;hero:2c3050:fc3;frown
+Star du muet;h:f2ece6;top:1c1a22:1c1a22;stache:1c1a22;tux:1c1a22:1c1a22;eyes:333;hnose:e8ddd4
+# Séries
+Chimiste;h:f6c39a;fed:2a2830;specs:333;goatee:7a5030;coat:4a8a4a;eyes:573;frown;hnose:f6c39a
+Reine des dragons;h:ffdcc4;lhair:f0ead8;bangs:f0ead8;tiara:c0c8e0:47f;fem:75c;robe:4a5a90:dde;lips:c56
+Chevalier givré;h:bcdcf2;crown:9fd4f5:4cf;glow:38c8ff;armor:4a6a98:9ef;frown
+Braqueur masqué;h:f2e4d6;hood:c8202c;stache:2a2020;brow:2a2020;body:c8202c;smirk
+Policière;h:f6c39a;bun:5a3018;police:2a3f7a;fem:36c;suit:2a3f7a:223;smile;hnose:f6c39a
+Inspecteur;h:c98a5a;hair:3a2418;specs:6a4a2a;coat:b08a5a;eyes:573;smile;hnose:c98a5a
+Médecin;h:8a5636;curls:221a20;specs:3a7ad0;coat:f0f5fc;eyes:532;grin;hnose:8a5636
+Avocate;h:f6c39a;bun:b0602a;suit:2a2c44:eee;specs:222;fem:3a7;lips:d35
+Geek;h:f6c39a;hair:9a5a2a;specs:2a2a38;hoodie:e8683a;eyes:36c;grin;freck:b65;hnose:f6c39a
+Zombie;h:8fae78;hair:4a5038;sleepy:a33;frown;scar:634;stripes:6a5a48:8a8a78
+Viking;h:f6c39a;vik:98a2b2;beard:c8702a;chest:7a6650:a33;eyes:36c
+Guerrière viking;h:ffdcc4;tails:f0c860;vik:d0a848;fem:36c;armor:8a6a50;smirk
+Télékinésiste;h:f6c39a;bangs:6a4830;fem:532;hoodie:f088b0;aura:c7f;ooh;hnose:f6c39a
+Gentleman cambrioleur;h:8a5636;fed:2a2830:c33;specs:c89a3a;suit:5a4030:fc3;goatee:1c1418;eyes:532;smirk
+Chasseuse de vampires;h:f6c39a;lhair:f0c860;hair:f0c860;angry:3a7;smirk;coat:7a1a2c;hnose:f6c39a
+Voyageur temporel;h:f6c39a;curls:6a4024;tux:5a6a8a:c33;eyes:3a7;grin;hnose:f6c39a
+Présentateur télé;tv:d0703a;dots;grin
+Fermière;h:f6c39a;tails:d07028;cow:eccb70;blush:f77;fem:3a7;overall:4a7ac0:fff;grin;hnose:f6c39a
+Chef étoilé;h:c98a5a;chef:fff;stache:2a2020;coat:fff;eyes:532;hnose:c98a5a
+Rappeur;h:8a5636;cap:e8303a;shades:1c1a24;hoodie:fcc02a:222;grin;hnose:8a5636
+Danseuse;h:8a5636;afro:3a2028;fem:532;lips:e35;hero:c43ad0:fc3;hnose:8a5636
+# Dessins animés
+Chat malin;cat:f59a38;eyes:3a7;muzz:e67;stripes:36c:fff
+Chat noir;cat:35364e;eyes:fc3;muzz:f8a;bow:e33;body:35364e
+Souris;bear:a8acc0:f9b;dots;muzz:e78;overall:e33:fff
+Lapin farceur;rab:b8bccf;eyes:36c;muzz:f79;suit:8a4fd0:fc3
+Ours glouton;bear:b5743a;dots;snout:321;belly:b5743a:fd9
+Panda;bear:f2f2fa:223;big:2a2a3a;snout:223;tunic:2f9a5a:222
+Chien détective;dog:c88a4a;eyes:532;snout:321;fed:6a8a4a;coat:b08a5a
+Chien punk;dog:e8e4ee:445;angry:36c;snout:223;mohawk:e8389a;chest:2a2a3a:99a
+Renard rusé;fox:ea7028;eyes:3a7;muzz:321;hband:3a6ad0;scarf:3a6ad0;body:ea7028
+Grenouille;frog:62c23c;frogeye:532;grin;stripes:3a8ad8:fff
+Cochon;bear:f8a4b8:f78;dots;pig:ee7a96;overall:47c:fff
+Poussin;bird:ffd034;dots;beak:f58a1c;bow:3ad;belly:ffd034:fff
+Hibou savant;bird:a8743a;specs:432;eyes:e80;beak:f0a030;suit:5a4a80:c33
+Manchot DJ;peng:26304a;eyes:36c;beak:f59a1c;phones:e8389a;hoodie:8a4fd0
+Pieuvre;round:c04ad8;tent:c04ad8;eyes:36c;grin
+Lion;bear:f5b850:f78;mane:b8602a;eyes:852;snout:532;body:f5b850
+Tigre;cat:f8983a;strip:4a2418;eyes:3a7;muzz:f79;chest:f8983a:36c
+Licorne;cat:f8f0ff:fbd;tails:ff8ad0;horn1:fcd34a;fem:a4f;blush:f8a;smile;body:f8f0ff
+Monstre poilu;round:35b8c8;mane:2aa0b4;cyc:2a8a4a;grin;horns:fce8a0;body:35b8c8
+Monstre violet;egg:9858e0;horns:fcd34a;eyes:3a7;fang;belly:9858e0:cbf
+Cyclope vert;egg:7cc83a;cyc:738;grin;overall:36c:7cc83a
+Savant fou;h:ffdcc4;curls:eef0f5;gog:8a6a3a;grin;coat:f4f7fc;eyes:3a7;hnose:ffdcc4
+Magicienne étoile;h:f6c39a;tails:ffd23c;gem:e3389a;fem:36c;hero:f078b8:fff;blush:f77;grin
+Garçon électrique;h:f6c39a;spiky:ffd23c;starf:ffe36a;hero:3a6ad0;eyes:36c;grin
+Petite fée;h:ffdcc4;wings:c8f0ff;bun:fcc850;fem:3a7;robe:6cc85a:fff;blush:f88;smile
+Robot cuistot;bot:98b8c8;lens:6f8;grid;chef:fff;coat:fff
+Chouette punk;bird:8a62b8;mohawk:3af08a;eyes:fc3;beak:f0a030;chest:2a2a3a:99a
+# Contes et légendes
+Sorcier;h:ffdcc4;beard:e4e4ee;wiz:5a38b0;robe:5a38b0;brow:e4e4ee;eyes:47c
+Sorcière;h:9ccc74;lhair:c25cf0;wiz:2a2438:a4f;fem:a4f;robe:2a2438:a4f;grin;hnose:9ccc74
+Princesse;h:f6c39a;lhair:fcc84a;tiara:fcc419;fem:36c;robe:f77cb0:fff;blush:f77;lips:e46;hnose:f6c39a
+Princesse guerrière;h:8a5636;lhair:2a1a20;crown:d8a83a;fem:532;armor:c04a3a;smirk;hnose:8a5636
+Roi;h:f6c39a;crown:fcc419;beard:9a5a30;cape:a8203a:fff;robe:a8203a;eyes:573
+Chevalier;h:f6c39a;helm:b8c4d4;armor:98a8bc;eyes:36c;smile
+Chevalier noir;h:c98a5a;helm:3a3e54:82c;armor:3a3e54:82c;angry:e33;frown
+Fée d’hiver;h:ffdcc4;lhair:c4e4ff;wings:d8f4ff;tiara:cfeaff:4af;fem:28f;robe:8ac4f0:fff;lips:d68
+Génie;h:4ab0e0;turb:7a3ac0:fc3;goatee:16283a;chest:4ab0e0:fc3;grin;eyes:c82
+Sirène;h:f6c39a;lhair:20a898;flower:ff6fa8;fem:2a8;chest:f6c39a:a5d;lips:e46;hnose:f6c39a
+Ange;h:ffdcc4;wings:fff;curls:fcd880;halo:fcd34a;robe:f4f4ff;eyes:36c;blush:f88;smile
+Diablotin;h:e04438;horns:6a1420;bwings:8a1a2a;eyes:fc3;fang;goatee:3a1018;chest:e04438:222
+Troll;bear:6a9a78:485;angry:fc3;fang;chest:6a9a78:852;horns:dcc8a0
+Phénix;fire:f0602a;eyes:e33;smile;wings:ff9a30
+Squelette;skull:f2ecda;hollow:2a1f38;bone:f2ecda
+Calavera;skull:fbf8f4;hollow:9a2ab8;flower:e8387a;somb:e0a040;tunic:2a2438:fc3
+Citrouille;pump:f58228;jack:5a2a10;top:2a2438:82c
+Fantôme;ghost:f0f2ff;dots;ooh
+Samouraï;h:f6c39a;bun:2a2028;angry:532;goatee:2a2028;armor:a82a34;frown;hnose:f6c39a
+Pharaon;h:c98a5a;nemes:e8b43a;goatee:2a2028;eyes:532;robe:f0e8d0:e8b43a;smirk;hnose:c98a5a
+Minotaure;bear:8a5a3a:642;horns:f0e0c0;angry:e33;pig:b87858;armor:8a6a4a

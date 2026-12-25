@@ -31,7 +31,7 @@ const join = auto => { localStorage.me = JSON.stringify(me); send({ t: 'join', .
 // --- profil
 let blinking;
 function alive(img, av) {                                  // l'avatar cligne et réagit au toucher
-  clearInterval(blinking); img.src = avatarURL(av); if (typeof av === 'string') return; const mood = (m, ms) => { img.src = avatarURL(av, { mood: m }); setTimeout(() => { if (img.isConnected) img.src = avatarURL(img.av); }, ms); };
+  clearInterval(blinking); img.src = avatarURL(av, 'ok'); if (typeof av === 'string') return; const mood = (m, ms) => { img.src = avatarURL(av, m); setTimeout(() => { if (img.isConnected) img.src = avatarURL(img.av, 'ok'); }, ms); };
   img.av = av; img.onclick = () => mood('ouch', 500); blinking = setInterval(() => img.isConnected ? mood('blink', 140) : clearInterval(blinking), 2900);
 }
 function joinPage(msg) {
@@ -56,6 +56,7 @@ async function selfie(f) {
 
 // --- vues pilotées par la TV
 const emos = () => h('div', { className: 'emos' }, ...['😂', '👏', '😱', '😡', '🎉', '💩', '❤️', '🎅'].map(e => T('button', e, { onclick: () => send({ t: 'emo', e }) })));
+const ready = s => h('button', { className: 'main', textContent: s, onclick: e => { e.target.disabled = true; e.target.replaceChildren(...rich('✅ Prêt')); buzz(20); send({ t: 'ready' }); } });
 const cmd = (c, o) => send({ t: 'cmd', c, ...o });
 function render(m) {
   if (editing) return;
@@ -65,7 +66,8 @@ function render(m) {
     ...(chef && inGame ? [T('button', '⏯', { title: 'Pause', onclick: () => cmd('pause') }), T('button', '⏭', { title: 'Passer', onclick: () => confirm('Passer ce jeu ?') && cmd('skip') }), T('button', '⏹', { title: 'Arrêter', className: 'warn', onclick: () => confirm('Arrêter la partie ?') && cmd('quit') })] : []),
     ...(inGame ? [] : [T('button', '✏️', { onclick: () => { editing = true; joinPage(); } })]));
   if (m.k === 'lobby') lobby(m);
-  else if (m.k === 'intro') center(h('div', { className: 'big' }, ...rich(m.icon)), T('h1', m.name), T('p', m.rule), h('button', { className: 'main', textContent: 'PRÊT !', onclick: e => { e.target.disabled = true; e.target.textContent = '✔ Prêt'; send({ t: 'ready' }); } }));
+  else if (m.k === 'spot') center(h('img', { className: 'preview me', src: avatarURL(me.av, 'ok') }), T('h1', m.team ? `Tu es dans l’équipe ${m.team}` : `Tu es en ${m.col.toUpperCase()}`), T('p', 'Trouve ton personnage sur la TV : il est entouré et porte ton nom.'), ready('JE ME VOIS, PRÊT !'));
+  else if (m.k === 'intro') center(h('div', { className: 'big' }, ...rich(m.icon)), T('h1', m.name), T('p', m.rule), ready('PRÊT !'));
   else if (m.k === 'pad') pad(m.pad);
   else center(T('h1', m.msg), m.emo && emos());
 }

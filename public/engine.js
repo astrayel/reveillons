@@ -1,5 +1,6 @@
 // Boîte à outils commune : dessin, physique, manche (Round), registre des jeux.
 import { snd } from './audio.js';
+import { PROPS } from './img/index.js';
 import { emojiURL, runs } from './icons.js';
 export const W = 1280, H = 720, TOP = 80, TAU = Math.PI * 2, SS = 1.5;          // SS : densité des images précalculées (1080p)
 export const cv = document.getElementById('c');
@@ -37,9 +38,10 @@ export function still(g, key, draw, x = 0, y = TOP, w = W, h = H - TOP) {
 }
 const opaque = col => col && (col[0] !== '#' || col.length === 4 || col.length === 7);
 export const grad = (k, x0, y0, x1, y1, ...st) => { const g = k.createLinearGradient(x0, y0, x1, y1); st.forEach(([p, v]) => g.addColorStop(p, v)); return g; };
+// matières rendues : couleur « @bois »
 const tile = (col, r, w, h) => bake(w + 12, h + 14, k => {
   const path = (x, y, a, b, q) => { k.beginPath(); k.roundRect(x, y, max(0, a), max(0, b), max(0, min(q, a / 2, b / 2))); };
-  k.save(); k.shadowColor = '#0a042866'; k.shadowBlur = 7 * SS; k.shadowOffsetY = 4 * SS; path(6, 5, w, h, r); k.fillStyle = col; k.fill(); k.restore();
+  k.save(); k.shadowColor = '#0a042866'; k.shadowBlur = 7 * SS; k.shadowOffsetY = 4 * SS; path(6, 5, w, h, r); k.fillStyle = ink(col); k.fill(); k.restore();
   k.save(); path(6, 5, w, h, r); k.clip(); const lip = min(7, h * .14);
   k.fillStyle = grad(k, 0, 5, 0, 5 + h, [0, '#ffffff5c'], [min(.5, 60 / h), '#ffffff12'], [.55, '#ffffff00'], [1, '#12063040']); k.fillRect(0, 0, w + 12, h + 14);
   k.fillStyle = '#12063038'; k.beginPath(); k.rect(0, 0, w + 12, h + 14); k.roundRect(6, 5 - r, w, h + r - lip, r); k.fill('evenodd');
@@ -48,8 +50,9 @@ const tile = (col, r, w, h) => bake(w + 12, h + 14, k => {
 });
 export function rect(x, y, w, h, col, r = 0) {
   if (!(w >= .5 && h >= .5)) return;
-  if (!r || !opaque(col) || h < 7 || h > 560) { c.fillStyle = col; if (!r) return c.fillRect(x, y, w, h); c.beginPath(); c.roundRect(x, y, w, h, r); return c.fill(); }
-  h = round(h); r = min(r, h / 2, w / 2); const cap = Math.ceil(r) + 8, thin = w < cap * 2 + 4 || w <= 80, tw = thin ? max(1, round(w)) : cap * 2 + 4, o = cache.use(`${col}|${round(r)}|${h}|${tw}`, () => tile(col, r, tw, h));
+  const tex = col[0] === '@'; if (tex) r ||= 1;
+  if (!r || !opaque(col) || h < 7 || h > 560 && !tex) { c.fillStyle = col; if (!r) return c.fillRect(x, y, w, h); c.beginPath(); c.roundRect(x, y, w, h, r); return c.fill(); }
+  if (tex && !img(`/img/bg/t_${col.slice(1)}.webp`).complete) return void (missing = true); h = round(h); r = min(r, h / 2, w / 2); const cap = Math.ceil(r) + 8, thin = tex || w < cap * 2 + 4 || w <= 80, tw = thin ? max(1, round(w)) : cap * 2 + 4, o = cache.use(`${col}|${round(r)}|${h}|${tw}`, () => tile(col, r, tw, h));
   if (thin) return c.drawImage(o, x - 6, y - 5, w + 12, h + 14);
   const s = (cap + 6) * SS, H2 = o.height, d = cap + 6;                          // trois tranches : bords intacts, centre étiré
   c.drawImage(o, d * SS, 0, 4 * SS, H2, x - 6 + d - .4, y - 5, w + 12 - 2 * d + .8, h + 14); c.drawImage(o, 0, 0, s, H2, x - 6, y - 5, d, h + 14); c.drawImage(o, o.width - s, 0, s, H2, x + w + 6 - d, y - 5, d, h + 14);
@@ -60,8 +63,13 @@ const ball = (col, q) => bake(q, q, k => {
   k.beginPath(); k.arc(r, r, r - .5, 0, TAU); k.clip(); k.fillStyle = col; k.fillRect(0, 0, q, q); g(.38, .32, .3, .72, '#14063000', '#1406306e'); g(.34, .27, 0, .42, '#ffffff9c', '#ffffff00');
   k.fillStyle = '#ffffffb8'; k.beginPath(); k.ellipse(q * .33, q * .22, q * .13, q * .07, -.55, 0, TAU); k.fill();
 }, 1);
+/** '@matière' -> motif répété (en miroir, donc sans couture) ; sinon la couleur telle quelle. */
+export const ink = col => {
+  if (col?.[0] !== '@') return col; const i = img(`/img/bg/t_${col.slice(1)}.webp`); if (!i.complete || !i.naturalWidth) { missing = true; return '#c8d8f0'; }
+  const t = cache.use('t' + col, () => bake(1024, 1024, k => { for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { k.save(); k.translate(512, 512); k.scale(x ? -1 : 1, y ? -1 : 1); k.drawImage(i, -512, -512, 512, 512); k.restore(); } }, 1)), p = c.createPattern(t, 'repeat'); p.setTransform(new DOMMatrix([.6, 0, 0, .6, 0, 0])); return p;
+};
 export function oval(x, y, rx, ry, col) {
-  if (opaque(col) && rx <= 120 && rx >= 3) { const q = rx < 14 ? 48 : rx < 40 ? 128 : 384; c.drawImage(cache.use(`o${col}|${q}`, () => ball(col, q)), x - rx, y - ry, rx * 2, ry * 2); } else { c.beginPath(); c.ellipse(x, y, max(0, rx), max(0, ry), 0, 0, TAU); c.fillStyle = col; c.fill(); }
+  if (opaque(col) && rx <= 120 && rx >= 3) { const q = rx < 14 ? 48 : rx < 40 ? 128 : 384; c.drawImage(cache.use(`o${col}|${q}`, () => ball(col, q)), x - rx, y - ry, rx * 2, ry * 2); } else { c.beginPath(); c.ellipse(x, y, max(0, rx), max(0, ry), 0, 0, TAU); c.fillStyle = ink(col); c.fill(); }
 }
 export function circ(x, y, r, col, stroke, lw = 3) { if (r <= 0) return; if (col) oval(x, y, r, r, col); if (stroke) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } }
 const trace = (pts, close) => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (close) c.closePath(); };
@@ -69,18 +77,21 @@ export function line(pts, col, lw = 4, close) {                                 
   c.lineCap = c.lineJoin = 'round'; const s = (k, w, dy) => { c.save(); c.translate(0, dy); trace(pts, close); c.strokeStyle = k; c.lineWidth = w; c.stroke(); c.restore(); };
   const vol = lw >= 8 && lw < 40 && opaque(col); if (vol) s('#12063066', lw + 3, 2); s(col, lw, 0); if (vol) s('#ffffff70', lw * .26, -lw * .22);
 }
-export const poly = (pts, col) => { trace(pts, true); c.fillStyle = col; c.fill(); if (opaque(col)) { c.strokeStyle = '#ffffff4d'; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke(); } };
+export const poly = (pts, col) => { trace(pts, true); c.fillStyle = ink(col); c.fill(); if (opaque(col)) { c.strokeStyle = '#ffffff4d'; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke(); } };
 
-// objets 3D ; à défaut d'image, l'emoji du système
+// objets 3D
 const imgs = new Map();
-export function load(ch) { const u = emojiURL(ch); if (!u) return null; let i = imgs.get(u); if (!i) { i = new Image(); i.src = u; imgs.set(u, i); } return i; }
-export function preload(chs) { return Promise.all(chs.map(ch => load(ch)?.decode().catch(() => {}))); }
+export function img(u) { let i = imgs.get(u); if (!i) { i = new Image(); i.src = u; imgs.set(u, i); } return i; }
+export const load = ch => { const u = emojiURL(ch); return u && img(u); };
+/** Télécharge en tâche de fond toutes les matières et tous les objets, un par un. */
+export async function warm() { for (const u of ['bois', 'feutre', 'neige', 'glace', 'brique', 'haie', 'metal', 'pierre'].map(t => `/img/bg/t_${t}.webp`).concat([...PROPS].map(p => `/img/props/${p}.webp`))) { const i = img(u); if (!i.complete) await new Promise(ok => { i.addEventListener('load', ok); i.addEventListener('error', ok); }); } }
+export const shrink = (i, w, h) => bake(w, h, k => { k.imageSmoothingQuality = 'high'; k.drawImage(i, 0, 0, w, h); }, 1);
 const emoji = (k, ch, x, y, d) => {                                              // centré ; faux si l'image arrive encore
-  const i = load(ch); if (i) { if (i.complete && i.naturalWidth) { k.drawImage(i, x - d / 2, y - d / 2, d, d); return true; } if (!i.complete) { missing = true; return false; } }
-  k.font = `${d * .86}px "Noto Color Emoji","Apple Color Emoji",sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#fff'; k.fillText(ch, x, y + d * .05); return true;
+  const i = load(ch); if (!i) return true; if (!i.complete) { missing = true; return false; }
+  if (i.naturalWidth) { k.imageSmoothingQuality = 'high'; k.drawImage(i, x - d / 2, y - d / 2, d, d); } return true;
 };
 export function emo(ch, x, y, size = 40, rot = 0, flip = false) {
-  const q = size <= 30 ? 48 : size <= 62 ? 96 : size <= 120 ? 176 : 256, s = cache.use(ch + q, () => { let ok; const o = bake(q, q, k => { ok = emoji(k, ch, q / 2, q / 2, q); }, 1); return ok ? o : null; }), d = size * 1.12;
+  const q = size <= 30 ? 54 : size <= 62 ? 108 : size <= 120 ? 208 : 384, s = cache.use(ch + q, () => { let ok; const o = bake(q, q, k => { ok = emoji(k, ch, q / 2, q / 2, q); }, 1); return ok ? o : null; }), d = size * 1.12;
   if (!s) return;
   if (rot || flip) { c.save(); c.translate(x, y); c.rotate(rot); if (flip) c.scale(-1, 1); c.drawImage(s, -d / 2, -d / 2, d, d); c.restore(); } else c.drawImage(s, x - d / 2, y - d / 2, d, d);
 }
@@ -108,31 +119,28 @@ export function text(s, x, y, size = 24, col = '#fff', align = 'center', maxW) {
 }
 
 // joueurs : médaillon (menus, bandeau) et personnage en pied (jeux)
+export const spots = { on: false };                                              // actif pendant la phase de repérage : note où chaque joueur est dessiné
+const seen = (p, x, y, r, w) => { if (!spots.on || c !== main || p.at?.w > w) return; const m = c.getTransform(), k = W / cv.width; p.at = { x: (m.a * x + m.c * y + m.e) * k, y: (m.b * x + m.d * y + m.f) * k, r: r * hypot(m.a, m.b) * k, w }; };
 export function face(p, x = p.x, y = p.y, r = p.r, { rot = 0, name = true, a = 1 } = {}) {
-  if (p.inv > 0 && floor(p.inv * 10) % 2) a *= .35;
-  const s = p.u.face, d = r * 2.42; c.globalAlpha = a;
+  seen(p, x, y, r, 1); if (p.inv > 0 && floor(p.inv * 10) % 2) a *= .35;
+  const s = r < 44 ? p.u.mini : p.u.face, d = r * 2.42; c.globalAlpha = a;
   if (rot) { c.save(); c.translate(x, y); c.rotate(rot); c.drawImage(s, -d / 2, -d / 2, d, d); c.restore(); } else c.drawImage(s, x - d / 2, y - d / 2, d, d);
   if (name) text(p.name, x, y + r + 13, 15, p.color);
   c.globalAlpha = 1;
 }
-const suit = col => bake(100, 80, k => {                                         // costume à la couleur du joueur : bords de fourrure, ceinture dorée
-  k.beginPath(); k.moveTo(28, 6); k.quadraticCurveTo(50, -2, 72, 6); k.quadraticCurveTo(92, 30, 88, 66); k.quadraticCurveTo(50, 80, 12, 66); k.quadraticCurveTo(8, 30, 28, 6); k.closePath(); k.fillStyle = col; k.fill(); k.save(); k.clip();
-  k.fillStyle = grad(k, 0, 0, 100, 0, [0, '#ffffff30'], [.35, '#ffffff38'], [.6, '#ffffff00'], [1, '#14063070']); k.fillRect(0, 0, 100, 80); k.fillStyle = '#fff'; k.fillRect(45, 0, 10, 80); k.fillStyle = '#2b1a35'; k.fillRect(0, 38, 100, 13); k.fillStyle = '#ffffff22'; k.fillRect(0, 38, 100, 4); k.restore();
-  k.fillStyle = grad(k, 38, 34, 62, 56, [0, '#fff3b0'], [.4, '#ffc93c'], [1, '#c47a12']); k.beginPath(); k.roundRect(39, 34, 22, 21, 5); k.fill(); k.fillStyle = '#2b1a35'; k.fillRect(45, 40, 10, 9);
-  k.fillStyle = '#fff'; for (let i = 0; i < 8; i++) { k.beginPath(); k.arc(13 + i * 10.6, 68 + sin(i / 7 * PI) * 5, 7.5, 0, TAU); k.fill(); } k.fillStyle = '#a9b4d855'; for (let i = 0; i < 8; i++) { k.beginPath(); k.arc(14 + i * 10.6, 71 + sin(i / 7 * PI) * 5, 5, 0, TAU); k.fill(); }
-}, 2);
+const body = (slot, pose, big) => { const i = img(`/img/av/c${slot}_${pose}.webp`); return !i.complete || !i.naturalWidth ? null : big ? i : cache.use(`c${slot}${pose}`, () => shrink(i, 132, 108)); };
+COLORS.forEach((_, i) => ['idle', 'a', 'b', 'up'].forEach(p => img(`/img/av/c${i}_${p}.webp`)));
 /** Personnage en pied, centré sur la hitbox. pose : { rot, name, a, sad, up (bras levés), shadow } */
 export function hero(p, x = p.x, y = p.y, r = p.r, { rot = 0, name = true, a = 1, sad = false, up = false, shadow = false } = {}) {
+  seen(p, x, y, r, 2);
   const now = performance.now() / 1000, q = p.h_ ??= { x, y, w: 0, l: 0, d: 1, i: rnd(9) }, dx = x - q.x, dy = y - q.y, m = hypot(dx, dy); q.x = x; q.y = y;
   if (m < 60) { q.w += m * .075 * 26 / r; q.l = lerp(q.l, clamp(dx * .035, -.22, .22), .2); if (abs(dx) > .6 && abs(dx) > abs(dy) * .3) q.d = sign(dx); }
-  const go = min(1, m * .5), hurt = sad || p.inv > 0, mood = hurt ? 'ouch' : (now + q.i) % 3.7 < .13 ? 'blink' : 'ok', s = r / 26 * 1.14, sw = sin(q.w * 2) * go, bob = abs(sin(q.w * 2)) * go * 3 + sin(now * 3 + q.i) * .8;
+  const go = min(1, m * .5), hurt = sad || p.inv > 0, mood = hurt ? 'ouch' : (now + q.i) % 3.7 < .13 ? 'blink' : 'ok', s = r / 26 * 1.14, sw = sin(q.w * 2), bob = abs(sw) * go * 3 + sin(now * 3 + q.i) * .8, big = s > 1.5;
   if (p.inv > 0 && floor(p.inv * 10) % 2) a *= .4;
   if (shadow) blob(x, y + r, r * 1.05);
-  c.globalAlpha = a; c.save(); c.translate(x, y); c.scale(s, s); if (rot) c.rotate(rot); c.rotate(q.l);
-  oval(-9 + sw * 7, 25 - max(0, sw) * 6, 9, 6.5, '#3a2438'); oval(9 - sw * 7, 25 + min(0, sw) * 6, 9, 6.5, '#3a2438');
-  c.drawImage(cache.use('suit' + p.color, () => suit(p.color)), -22, 0 - bob * .5, 44, 26);
-  const hy = up ? -8 : 12, hx = up ? 27 : 22; oval(-hx, hy - sw * 6 - bob * .5, 6.5, 6.5, '#ffffff'); oval(hx, hy + sw * 6 - bob * .5, 6.5, 6.5, '#ffffff');
-  const h = p.u.head?.[mood] || p.u.head?.ok || p.u.face; c.translate(0, -17 - bob); if (q.d < 0 && !p.u.photo) c.scale(-1, 1); c.drawImage(h, -34, -37.5, 68, 73); c.restore();
+  c.globalAlpha = a; c.save(); c.translate(x, y); c.scale(s, s); if (rot) c.rotate(rot); c.rotate(q.l); if (q.d < 0) c.scale(-1, 1);
+  const b = body(p.u.slot, up ? 'up' : go < .3 || abs(sw) < .3 ? 'idle' : sw > 0 ? 'a' : 'b', big); if (b) c.drawImage(b, -27, -13 - bob * .4, 54, 44.2);
+  const h = p.u.head?.[mood] || p.u.head?.ok; c.translate(0, -17 - bob); if (q.d < 0 && p.u.photo) c.scale(-1, 1); if (h) c.drawImage(h[+big], -34, -37.5, 68, 73); c.restore();
   if (name) text(p.name, x, y + r + 19, 16, p.color);
   c.globalAlpha = 1;
 }
@@ -222,7 +230,7 @@ export class Round {
   goal(t, n = 1) { this.team[t] += n; for (const p of this.P) if (p.team === t) p.score += n; }
   pop(s, x, y, col = '#fff', size = 30) { this.fx.push({ s, x, y, vx: 0, vy: -70, l: 1.1, L: 1.1, col, size: size * 1.1 }); }
   burst(x, y, col = '#fff', n = 14, v = 260) { if (n > 9) this.fx.push({ ring: v * .3, x, y, vx: 0, vy: 0, l: .4, L: .4, col }); for (let i = 0; i < n && this.fx.length < 220; i++) { const a = rnd(TAU), s = rnd(v * .3, v); this.fx.push({ x, y, vx: cos(a) * s, vy: sin(a) * s, l: rnd(.4, .95), col: i % 4 ? col : '#ffffff', size: rnd(9, 21), k: i % 3 ? 0 : 1, a: rnd(TAU) }); } }
-  kill(p, silent) { if (!p.alive) return; p.alive = false; p.out = this.t; this.burst(p.x, p.y, p.color, 24, 380); this.buzz(p, 250); if (!silent) { snd('out'); this.shake = .3; } if (!this.def.keepPad) this.send({ to: p.id, t: 'v', k: 'wait', msg: 'Éliminé ! Regarde la TV 👀', emo: 1 }); }
+  kill(p, silent) { if (!p.alive) return; p.alive = false; p.out = this.t; this.burst(p.x, p.y, p.color, 24, 380); this.buzz(p, 250); if (!silent) { snd('out'); this.shake = .3; } if (!this.def.keepPad) this.send({ to: p.id, t: 'v', k: 'wait', msg: 'Éliminé ! Regarde la TV !', emo: 1 }); }
   hurt(p, inv = 1.6) { if (p.inv > 0 || !p.alive) return false; p.lives--; p.inv = inv; this.buzz(p, 120); snd('hit'); this.burst(p.x, p.y, p.color); if (p.lives <= 0) this.kill(p); return true; }
   input(p, m) {
     const { def } = this;
@@ -261,11 +269,13 @@ export class Round {
 }
 
 // --- squelette commun des jeux à questions. gen(g,k) -> { q, opts, ok, draw?, cols?, colors? }
-export const qcm = ({ n = 5, pre = 0, think = 8, show = 2.3, gen, draw, preTick }) => ({
-  time: min(59, n * (pre + think + show) + 1), keepPad: true, pad: { wait: 'Regarde la TV…' },
+/** Allonge le temps de réflexion tant que la manche reste sous la minute. */
+export const relax = (n, think, rest) => think + clamp((58.5 - n * (think + rest)) / n, 0, 3);
+export const qcm = ({ n = 5, pre = 0, think: th = 8, show = 2.3, gen, draw, preTick }, think = relax(n, th, pre + show)) => ({
+  time: min(59.5, n * (pre + think + show) + 1), keepPad: true, pad: { wait: 'Regarde la TV…' },
   init(g) { g.k = -1; g.ph = 'rev'; g.pt = 0; },
   tick(g, dt) {
-    g.pt -= dt;
+    g.pt -= dt; g.u = g.ph === 'ask' ? clamp(1 - g.pt / think, 0, 1) : 0;      // avancement de la réflexion
     if (g.ph === 'pre') preTick?.(g, dt);
     if (g.ph === 'ask' && g.P.every(p => p.c !== undefined || !p.u.on)) g.pt = min(g.pt, .3);
     if (g.pt > 0) return;

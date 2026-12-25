@@ -1,11 +1,11 @@
 // Orchestrateur TV : salon -> consigne -> 3-2-1 -> jeu -> résultats -> podium.
-import { W, H, TOP, TAU, PI, cv, c, COLORS, games, Round, rect, circ, oval, line, poly, text, width, outline, emo, face, hero, load, blob, bake, cache, grad, rnd, pick, shuffle, clamp, sin, cos, floor, min, max, range, round } from './engine.js';
-import { SCENES, setScene, drawScene, snowfall } from './scenes.js';
+import { W, H, TOP, TAU, PI, cv, c, COLORS, COLNAMES, games, Round, spots, shrink, warm, rect, circ, oval, line, poly, text, width, outline, emo, face, hero, load, blob, bake, cache, grad, rnd, pick, shuffle, clamp, lerp, sin, cos, floor, min, max, range, round } from './engine.js';
+import { setScene, drawScene, snowfall } from './scenes.js';
 import { avatarURL } from './avatars.js';
 import { unlock, snd, music, preload } from './audio.js';
-import './games/arena.js'; import './games/adresse.js'; import './games/arcade.js'; import './games/tete.js';
+import './games/arena.js'; import './games/melee.js'; import './games/adresse.js'; import './games/doigte.js'; import './games/arcade.js'; import './games/tete.js'; import './games/culture.js'; import './games/bluff.js';
 
-const PTS = [10, 8, 6, 5, 4, 3, 2, 1], INTRO = 14, SHOW = 7;
+const PTS = [10, 8, 6, 5, 4, 3, 2, 1], INTRO = 35, SPOT = 25, SHOW = 11;
 const store = JSON.parse(localStorage.mj || '{}');
 const S = { ph: 'lobby', t: 0, queue: [], total: 0, seen: store.seen || [], paused: false };
 let saved = Date.now() - (store.at || 0) < 6 * 3600e3 ? store.scores || {} : {};
@@ -24,10 +24,11 @@ async function faceSprite(u) {
     disc(125, '#1b0f3d55'); disc(121, '#fff'); disc(115, color); disc(115, grad(k, 0, 10, 0, 246, [0, '#ffffff70'], [.5, '#ffffff00'], [1, '#14063066'])); disc(100, color);
     k.save(); k.beginPath(); k.arc(128, 128, 99, 0, TAU); k.clip(); if (im) k.drawImage(im, 27, 27, 202, 202); k.fillStyle = grad(k, 0, 28, 0, 90, [0, '#ffffff66'], [1, '#ffffff00']); k.beginPath(); k.ellipse(128, 50, 74, 34, 0, 0, TAU); k.fill(); k.restore();
   }, 1);
-  u.photo = photo; u.head = null; u.face = medal(); const im = await image(avatarURL(av)); if (u.av !== av) return; u.face = medal(im);
-  if (photo) { u.head = { ok: bake(220, 236, k => { k.beginPath(); k.arc(110, 124, 92, 0, TAU); k.fillStyle = color; k.fill(); k.lineWidth = 7; k.strokeStyle = '#fff'; k.stroke(); k.beginPath(); k.arc(110, 124, 83, 0, TAU); k.clip(); if (im) k.drawImage(im, 27, 41, 166, 166); }, 1) }; return; }
-  const [ok, blink, ouch] = await Promise.all([undefined, 'blink', 'ouch'].map(mood => image(avatarURL(av, { mood, bare: true })))), head = i => i && bake(220, 236, k => k.drawImage(i, 0, 0, 220, 236), 1);
-  if (u.av === av) u.head = { ok: head(ok), blink: head(blink), ouch: head(ouch) };
+  const wear = im => { u.face = medal(im); u.mini = shrink(u.face, 128, 128); };
+  u.photo = photo; u.head = null; wear(); const im = await image(avatarURL(av)); if (u.av !== av) return; wear(im);
+  if (photo) { const h = bake(220, 236, k => { k.beginPath(); k.arc(110, 124, 92, 0, TAU); k.fillStyle = color; k.fill(); k.lineWidth = 7; k.strokeStyle = '#fff'; k.stroke(); k.beginPath(); k.arc(110, 124, 83, 0, TAU); k.clip(); if (im) k.drawImage(im, 27, 41, 166, 166); }, 1); u.head = { ok: [h, h] }; return; }
+  const l = await Promise.all(['ok', 'blink', 'ouch'].map(async m => { const i = await image(avatarURL(av, m)); return [m, i && [shrink(i, 150, 161), i]]; }));   // [petite, grande]
+  if (u.av === av) u.head = Object.fromEntries(l);
 }
 const pawn = u => Object.assign(u.pawn ??= { u, inv: 0 }, { name: u.name, color: u.color });
 function roster(list) {
@@ -49,13 +50,15 @@ function view(u) {
   if (S.ph === 'lobby' || S.ph === 'podium') return send({ ...base, k: 'lobby', n: U.length, players: isHost ? U.map(({ id, name }) => ({ id, name })) : undefined, games: isHost ? games.map(({ id, name, icon, cat }) => ({ id, name, icon, cat })) : undefined });
   const p = g?.P.find(x => x.id === u.id), d = g?.def;
   if (S.ph === 'intro') return send({ ...base, k: 'intro', name: d.name, icon: d.icon, rule: d.rule });
+  if (S.ph === 'spot' && p) return send({ ...base, k: 'spot', col: COLNAMES[u.slot], team: p.team === undefined ? '' : ['ROUGE', 'BLEUE'][p.team] });
   if ((S.ph === 'count' || S.ph === 'play') && p) return p.alive ? send({ ...base, k: 'pad', pad: p.pad || d.pad }) : send({ ...base, k: 'wait', msg: 'Éliminé !', emo: 1 });
-  send({ ...base, k: 'wait', msg: p || !g ? 'Regarde la TV 👀' : 'Tu entres au prochain jeu !', emo: 1 });
+  send({ ...base, k: 'wait', msg: p || !g ? 'Regarde la TV' : 'Tu entres au prochain jeu !', emo: 1 });
 }
 
 // --- déroulé
 function go(ph) {
-  S.ph = ph; S.t = 0; if (ph !== 'over' && ph !== 'count') S.tr = .55;
+  S.ph = ph; S.t = 0; if (!['over', 'count', 'spot'].includes(ph) || S.from === 'intro') S.tr = .55; S.from = ph;
+  if (ph === 'spot') { S.ready = new Set(); g.P.forEach(p => { p.at = null; }); if (!g.def.keepPad) g.tick(1 / 60); }     // un pas de simulation : certains jeux n'y placent les joueurs qu'à ce moment
   if (ph === 'lobby') { music('carols'); setScene('village'); } if (ph === 'podium') { music('podium'); setScene('aurore'); } if (ph === 'intro' || ph === 'res') music('intro'); if (ph === 'count') music(g.def.mu ?? null); if (ph === 'over') { music(null); snd('end'); }
   U.forEach(view);
 }
@@ -84,7 +87,7 @@ function finish() {
 function cmd(m) {
   if (m.c === 'start' && (S.ph === 'lobby' || S.ph === 'podium')) start(m);
   else if (m.c === 'pause') S.paused = !S.paused;
-  else if (m.c === 'skip' && S.total) { S.paused = false; if (S.ph === 'intro') S.t = INTRO; else if (S.ph === 'res') S.t = SHOW; else if (S.ph !== 'lobby' && S.ph !== 'podium') nextGame(); }
+  else if (m.c === 'skip' && S.total) { S.paused = false; if (S.ph === 'intro') S.t = INTRO; else if (S.ph === 'spot') S.t = SPOT; else if (S.ph === 'res') S.t = SHOW; else if (S.ph !== 'lobby' && S.ph !== 'podium') nextGame(); }
   else if (m.c === 'quit') { S.paused = false; S.queue = []; S.total = 0; g = null; go('lobby'); }
   else if (m.c === 'reset') { U = []; saved = {}; save(); cmd({ c: 'quit' }); send({ t: 'kick' }); }
   else if (m.c === 'kick' && m.id) send({ t: 'kick', id: m.id });
@@ -109,6 +112,7 @@ function connect() {
 
 // --- écrans
 const emotes = [], qr = {}; const qrImg = (k, src) => { if (!qr[k]) { qr[k] = new Image(); qr[k].src = src; } return qr[k]; };
+const allReady = () => g.P.every(p => S.ready.has(p.id) || !p.u.on);
 const panel = (x, y, w, h, r = 28) => { rect(x, y, w, h, '#1a0f45c8', r); outline(x + 2, y + 2, w - 4, h - 4, r - 2, '#ffffff38', 3); };
 const ease = t => { t = clamp(t, 0, 1); return 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2; };       // dépassement puis retour
 function drawQR(k, src, x, y, s, label) { rect(x - 14, y - 14, s + 28, s + 28, '#ffffff', 22); const im = qrImg(k, src); if (im.naturalWidth) { c.imageSmoothingEnabled = false; c.drawImage(im, x, y, s, s); c.imageSmoothingEnabled = true; } text(label, x + s / 2, y + s + 40, 26, '#fff', 'center', s + 110); }
@@ -141,7 +145,21 @@ const screens = {
     rect(420, 446, 760, 62, '#ffffff1c', 20); emo('🎮', 460, 477, 44); text(padHelp(def.pad), 496, 478, 25, '#c9f2ff', 'left', 670);
     g.P.forEach(p => { const x = W / 2 + (p.i - (g.N - 1) / 2) * 148, ok = S.ready.has(p.id); stage(x, 672, 50, p.tint || p.color); hero(p, x, 640 - (ok ? Math.abs(sin(S.t * 7 + p.i)) * 12 : 0), 29, { up: ok, name: false }); if (ok) emo('✅', x + 40, 600, 34); else if (def.teams) text(p.team ? 'BLEU' : 'ROUGE', x, 582, 20, p.tint); text(p.name, x, 706, 19, p.color, 'center', 140); });
     rect(100, 554, (W - 200) * clamp(1 - S.t / INTRO, 0, 1), 12, '#ffd54a', 6);
-    if (S.t > INTRO || S.t > 2 && g.P.every(p => S.ready.has(p.id) || !p.u.on)) go('count');
+    if (S.t > INTRO || S.t > 2 && allReady()) go('spot');
+  },
+  spot() {                                                                       // terrain figé : chacun repère son personnage, puis confirme
+    spots.on = true; try { play(0); } finally { spots.on = false; }
+    const l = g.P.filter(p => p.at && !g.def.secret); if (!l.length || S.t > SPOT || S.t > 1 && allReady()) return go('count');
+    const tags = l.map(({ at }) => ({ x: at.x, y: at.y - at.r * .3, w: at.r * 3, h: at.r * 3 })), k = ease(S.t * 2.5), beat = Math.abs(sin(S.t * 4));
+    const hit = a => tags.reduce((n, b) => n + max(0, min(a.x + a.w / 2, b.x + b.w / 2) - max(a.x - a.w / 2, b.x - b.w / 2)) * max(0, min(a.y + a.h / 2, b.y + b.h / 2) - max(a.y - a.h / 2, b.y - b.h / 2)), 0);
+    for (const p of l) {                                                          // étiquette du côté le plus dégagé
+      const { x, y: yy, r } = p.at, y = yy - r * .3, ok = S.ready.has(p.id), col = p.tint || p.color, w = width(p.name, 28) + (ok ? 74 : 36), R = r * 1.65 + 8 + (ok ? 0 : beat * 9), v = r * 1.65 + 50, u = r * 1.65 + 32 + w / 2;
+      const q = [[0, -v], [0, v], [u, 0], [-u, 0], [u, -54], [u, 54], [-u, -54], [-u, 54], [0, -v - 54], [0, v + 54]].map(([a, b]) => { const o = { x: x + a, y: y + b, w: w + 8, h: 50, a, b }; return [hit(o) + (o.y < 99 || o.y > H - 26 || o.x < w / 2 + 6 || o.x > W - w / 2 - 6 ? 1e5 : 0), o]; }).reduce((m, e) => e[0] < m[0] ? e : m)[1]; tags.push(q);
+      const X = clamp(q.x, w / 2 + 6, W - w / 2 - 6), Y = clamp(q.y, 99, H - 26), n = q.b ? [15, 0] : [0, 13], d = q.b ? [0, 23] : [w / 2, 0], g_ = [q.a ? Math.sign(q.a) : 0, Math.sign(q.b)], bx = X - g_[0] * (d[0] - 4), by = Y - g_[1] * (d[1] - 4);
+      for (const [cl, lw] of [['#fff', 11], [col, 6]]) circ(x, y, R * k, null, cl, lw);
+      poly([[bx - n[0], by - n[1]], [bx + n[0], by + n[1]], [x + g_[0] * R, y + g_[1] * R]], '#fff'); rect(X - w / 2, Y - 23, w, 46, col, 23); outline(X - w / 2, Y - 23, w, 46, 23, '#fff', 4); text(p.name, X - (ok ? 18 : 0), Y, 28); if (ok) emo('✅', X + w / 2 - 28, Y, 34);
+    }
+    rect(0, 0, W, 78, '#1a1145', 0); rect(0, 74, W * clamp(1 - S.t / SPOT, 0, 1), 8, '#ffd54a'); emo('🔍', 60, 37, 54, sin(S.t * 3) * .2); text('Repère ton personnage, puis appuie sur PRÊT !', W / 2, 38, 38, '#ffe27a'); text(`${g.P.filter(p => S.ready.has(p.id)).length} / ${g.N}`, W - 66, 38, 36);
   },
   count() { play(0); const n = 3 - floor(S.t); if (n > 0) { const f = S.t % 1, k = ease(f * 3.5); c.globalAlpha = 1 - max(0, f - .7) * 3; circ(W / 2, H / 2 + 20, 130 + f * 60, ['', '#2ecc7199', '#ffb30099', '#ff475799'][n], '#fff', 10); text(n, W / 2, H / 2 + 20, 230 * k, '#fff'); c.globalAlpha = 1; } if (S.n !== n) { S.n = n; snd(n > 0 ? 'tick' : 'go'); } if (n <= 0) { S.ph = 'play'; S.t = 0; } },
   play(dt) { play(dt); if (S.t < .7) text('C’EST PARTI !', W / 2, H / 2, 120 * ease(S.t * 5) * (S.t > .55 ? (0.7 - S.t) / .15 : 1), '#4be08a'); if (g.end) go('over'); },
@@ -185,7 +203,7 @@ function hud() {
 function play(dt) {
   if (dt) { for (acc = min(acc + dt, .1); acc >= 1 / 60; acc -= 1 / 60) { g.live = true; if (!g.end) g.tick(1 / 60); } g.fxTick(dt); }
   c.save(); if (g.shake > 0) c.translate(rnd(-8, 8) * g.shake * 3, rnd(-8, 8) * g.shake * 3);
-  g.def.draw(g); g.fxDraw(); c.restore(); hud();
+  g.def.draw(g); spots.on = false; g.fxDraw(); c.restore(); hud();
 }
 function curtain(k) { for (let i = -2; i < 14; i++) { const x = i * 116, w = 60 * k; c.fillStyle = i % 2 ? '#fff6f6' : '#e02c48'; c.beginPath(); c.moveTo(x + 58 - w, 0); c.lineTo(x + 58 + w, 0); c.lineTo(x - 142 + w, H); c.lineTo(x - 142 - w, H); c.fill(); } }
 
@@ -205,9 +223,9 @@ function frame(now) {
   if (S.paused) { rect(0, 0, W, H, '#120a34b0'); ribbon('PAUSE', W / 2, H / 2, 110); }
   if (lost) { rect(0, H - 50, W, 50, '#a00'); text(lost, W / 2, H - 25, 26); }
 }
-if (location.search.includes('debug')) window.dbg = { speed: 1, S, games, SCENES, setScene, get g() { return g; }, get U() { return U; }, run(id) { S.queue = [games.find(d => d.id === id)]; S.total = 1; S.done = 0; nextGame(); go('count'); } };
+if (location.search.includes('debug')) window.dbg = { speed: 1, S, games, setScene, go, get g() { return g; }, get U() { return U; }, run(id) { S.queue = [games.find(d => d.id === id)]; S.total = 1; S.done = 0; nextGame(); go('count'); } };
 
 const goBtn = document.getElementById('go');
 goBtn.onclick = async () => { goBtn.remove(); try { await unlock(); } catch {} document.documentElement.requestFullscreen?.().catch(() => {}); };
 await Promise.allSettled([document.fonts.load('40px "Lilita One"'), document.fonts.load('700 20px Fredoka'), fetch('/config').then(r => r.json()).then(j => { cfg = j; })]);   // les textes mis en cache exigent les polices
-go('lobby'); connect(); requestAnimationFrame(frame);
+go('lobby'); connect(); warm(); requestAnimationFrame(frame);
