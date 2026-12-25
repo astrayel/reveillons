@@ -15,7 +15,8 @@ try {
   await tv.screenshot({ path: 'test/out/tv_vide.png' }); await ph.fill('input[type=text]', 'Renée <b>'); await ph.setInputFiles('input[type=file]', 'test/out/tv_vide.png');
   await ph.waitForFunction(() => document.querySelector('.page img').src.startsWith('data:image/jpeg')); await ph.click('text=JOUER'); await ph.waitForSelector('text=Tu es le chef'); await shot('chef');
   const bs = bots(U, 3); await wait(800); await tv.screenshot({ path: 'test/out/tv_salon.png' }); assert.equal(await tv.evaluate(() => dbg.U.length), 4);
-  await ph.click('text=5 jeux'); await ph.waitForSelector('text=PRÊT !'); await shot('consigne'); await wait(500); await tv.screenshot({ path: 'test/out/tv_consigne.png' }); await ph.click('text=PRÊT !');
+  await ph.click('text=5 jeux'); await ph.waitForSelector('text=PRÊT !'); await shot('consigne'); await wait(500); await tv.screenshot({ path: 'test/out/tv_consigne.png' }); await ph.click('text=PRÊT !'); await tv.waitForFunction(() => dbg.S.ph !== 'intro');
+  await tv.evaluate(() => { dbg.run('sumo'); dbg.go('spot'); }); await ph.waitForSelector('text=JE ME VOIS'); await shot('reperage'); await wait(1500); assert.equal(await tv.evaluate(() => dbg.S.ph), 'spot', 'attend le joueur'); assert.ok(await tv.evaluate(() => dbg.g.P.every(p => p.at)), 'joueurs repérés'); await ph.click('text=JE ME VOIS'); await tv.waitForFunction(() => dbg.S.ph === 'count');
   await tv.waitForFunction(() => dbg.S.ph === 'play', null, { timeout: 15000 }); console.log('tournoi lancé :', await tv.evaluate(() => dbg.g.def.id));
   await ph.click('[title=Pause]'); await wait(200); assert.ok(await tv.evaluate(() => dbg.S.paused)); await ph.click('[title=Pause]');
   const me = f => tv.evaluate(`(p => ${f})(dbg.g.P.find(p => p.u.slot === 0))`);

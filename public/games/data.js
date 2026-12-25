@@ -21,12 +21,12 @@ export const QUIZ = [
   ['Quel instrument a 88 touches ?', 'Piano', 'Accordéon', 'Clavecin', 'Orgue'], ['Quel fromage est utilisé dans le tiramisu ?', 'Mascarpone', 'Ricotta', 'Mozzarella', 'Gorgonzola'],
   ['Quelle mer sépare l’Europe de l’Afrique ?', 'Méditerranée', 'Mer Noire', 'Mer Rouge', 'Baltique'], ['Qui a inventé la pasteurisation ?', 'Louis Pasteur', 'Marie Curie', 'Ampère', 'Lavoisier'],
 ];
-// [émojis, film]
+// [rébus, film]
 export const FILMS = [
-  ['🦁👑', 'Le Roi lion'], ['🚢❄️💔', 'Titanic'], ['🏠👦🎄', 'Maman, j’ai raté l’avion'], ['❄️👸⛄', 'La Reine des neiges'], ['🦖🏞️', 'Jurassic Park'], ['🐀👨‍🍳🇫🇷', 'Ratatouille'], ['🕷️🧑', 'Spider-Man'],
-  ['👽📞🚲', 'E.T.'], ['🦈🏊', 'Les Dents de la mer'], ['🧙💍🌋', 'Le Seigneur des anneaux'], ['⚡👓🧙', 'Harry Potter'], ['🎈🏠👴', 'Là-haut'], ['🐠🔍', 'Le Monde de Nemo'], ['🤖🌱🚀', 'WALL-E'],
-  ['🏴‍☠️🚢💀', 'Pirates des Caraïbes'], ['🚗⏰⚡', 'Retour vers le futur'], ['🦇🌃', 'Batman'], ['🍫🏭🎩', 'Charlie et la Chocolaterie'], ['👗🎃🕛', 'Cendrillon'], ['🧸🤠🚀', 'Toy Story'], ['🐼🥋', 'Kung Fu Panda'],
-  ['💊🕶️💻', 'Matrix'], ['👻🔫🏙️', 'SOS Fantômes'], ['🐝🎬', 'Bee Movie'], ['🏃🍫🦐', 'Forrest Gump'], ['👹🐴👸', 'Shrek'], ['🧞🕌🐒', 'Aladdin'], ['🎭👻🎶', 'Le Fantôme de l’Opéra'], ['🐶🐶⚫⚪', 'Les 101 Dalmatiens'], ['🥊🇺🇸🏆', 'Rocky'],
+  ['🦁👑', 'Le Roi lion'], ['🚢❄️💔', 'Titanic'], ['🏠😱🎄', 'Maman, j’ai raté l’avion'], ['❄️👸⛄', 'La Reine des neiges'], ['🦖🌴🌋', 'Jurassic Park'], ['🐀👨‍🍳🥕', 'Ratatouille'], ['🕷️💪🏙️', 'Spider-Man'],
+  ['👽📞🚲', 'E.T.'], ['🦈🌊', 'Les Dents de la mer'], ['🧙💍🌋', 'Le Seigneur des anneaux'], ['⚡👓🧙', 'Harry Potter'], ['🎈🏠☁️', 'Là-haut'], ['🐠🔍', 'Le Monde de Nemo'], ['🤖🌱🚀', 'WALL-E'],
+  ['🏴‍☠️🚢💀', 'Pirates des Caraïbes'], ['🚗⏰⚡', 'Retour vers le futur'], ['🦇🏙️🚗', 'Batman'], ['🍫🏭🎩', 'Charlie et la Chocolaterie'], ['👗🎃⏰', 'Cendrillon'], ['🧸🤠🚀', 'Toy Story'], ['🐼🥋', 'Kung Fu Panda'],
+  ['💊🕶️💻', 'Matrix'], ['👻🚨🏙️', 'SOS Fantômes'], ['🐝🎬', 'Bee Movie'], ['👟🍫🦐', 'Forrest Gump'], ['👹👸🏰', 'Shrek'], ['🧞🕌💎', 'Aladdin'], ['🎭👻🎶', 'Le Fantôme de l’Opéra'], ['🐶⚫🐶⚫', 'Les 101 Dalmatiens'], ['🥊💪🏆', 'Rocky'],
 ];
 // [pays, capitale]
 export const CAPITALES = 'Australie:Canberra,Canada:Ottawa,Brésil:Brasília,Turquie:Ankara,Suisse:Berne,Maroc:Rabat,Égypte:Le Caire,Norvège:Oslo,Suède:Stockholm,Finlande:Helsinki,Pologne:Varsovie,Portugal:Lisbonne,Grèce:Athènes,Irlande:Dublin,Islande:Reykjavik,Hongrie:Budapest,Autriche:Vienne,Croatie:Zagreb,Roumanie:Bucarest,Bulgarie:Sofia,Ukraine:Kiev,Inde:New Delhi,Chine:Pékin,Japon:Tokyo,Thaïlande:Bangkok,Vietnam:Hanoï,Corée du Sud:Séoul,Argentine:Buenos Aires,Chili:Santiago,Pérou:Lima,Colombie:Bogota,Cuba:La Havane,Mexique:Mexico,Kenya:Nairobi,Sénégal:Dakar,Tunisie:Tunis,Algérie:Alger,Liban:Beyrouth,Nouvelle-Zélande:Wellington,Danemark:Copenhague'.split(',').map(s => s.split(':'));

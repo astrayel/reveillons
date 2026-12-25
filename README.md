@@ -1,6 +1,6 @@
 # Réveillon Party
 
-69 mini-jeux de moins d'une minute, 1 à 8 joueurs. La TV affiche et simule, les téléphones servent de manettes (navigateur, sans application).
+153 mini-jeux de moins d'une minute, 1 à 8 joueurs. La TV affiche et simule, les téléphones servent de manettes (navigateur, sans application).
 
 ## Lancer
 
@@ -27,33 +27,45 @@ Le QR code reprend l'URL ouverte par la TV : utiliser l'IP LAN, pas `localhost`.
 | Fichier | Rôle |
 |---|---|
 | `server.js` | Statique, QR codes, relais WebSocket. Pas d'état de jeu ni d'écriture disque ; selfies en RAM. |
-| `public/tv.js` | Déroulé (salon → consigne → jeu → résultats → podium), scores, rendu adaptatif 1080p → 540p |
-| `public/engine.js` | Dessin (volumes précalculés et mis en cache), physique, `Round` (une manche), `qcm` (squelette des jeux à questions) |
+| `public/tv.js` | Déroulé (salon → consigne → repérage → jeu → résultats → podium), scores, rendu adaptatif 1080p → 540p |
+| `public/engine.js` | Dessin (volumes, matières et personnages, mis en cache), physique, `Round` (une manche), `qcm` (squelette des jeux à questions) |
 | `public/games/*.js` | Les jeux ; `data.js` contient les questions |
 | `public/phone.js` | Profil et manettes (joystick, flèches, boutons, tir glissé, dessin, choix, curseur) |
-| `public/avatars.js` | 133 personnages composés de pièces SVG, avec expressions |
-| `public/scenes.js` | Décors : une image fixe précalculée par scène, plus quelques éléments animés |
+| `public/avatars.js` | Catalogue des 133 personnages |
+| `public/scenes.js` | Décors : une image par lieu, plus ampoules et neige animées |
 | `public/audio.js`, `public/audio/` | Lecture des 19 musiques et des bruitages |
 | `tools/compose.py` | Partitions et synthèse → `public/audio` (`python3 tools/compose.py` ; numpy, scipy, ffmpeg) |
-| `tools/emoji.mjs` | Copie dans `public/emoji` les images des émojis cités dans le code |
+| `public/img/`, `public/icons.js` | Objets, personnages, décors et matières 3D ; table caractère → image |
+| `tools/render/` | Modèles 3D (Blender en Python) d'où sortent toutes les images |
 
 Pas d'authentification : à garder sur le LAN. Les WebSockets d'une autre origine sont refusés.
 
 ### Ajouter un jeu
 
 ```js
-game({ id: 'x', name: 'Nom', icon: '🎲', rule: 'Consigne', bg: 'village' /* scenes.js */, mu: 'rush' /* public/audio */, mode: 'score' /* ou 'last' */, time: 45,
+game({ id: 'x', name: 'Nom', icon: '🎲', rule: 'Consigne', bg: 'village' /* public/img/bg */, mu: 'rush' /* public/audio */, mode: 'score' /* ou 'last' */, time: 45,
   pad: { stick: 1, btns: ['A'] }, init(g) {}, tick(g, dt) {}, down(g, p, touche) {}, draw(g) {} });
 ```
 
-`still(g, 'clé', () => …)` dessine une seule fois un élément fixe de la manche. Un émoji sans image embarquée s'affiche avec celui du système ; pour ajouter les images manquantes, extraire `npm pack @lobehub/fluent-emoji-3d` puis `node tools/emoji.mjs <extrait>/package/assets`.
+`still(g, 'clé', () => …)` dessine une seule fois un élément fixe de la manche ; la couleur `'@bois'` (feutre, neige, glace, brique, metal, pierre) remplit un `rect` d'une matière. Tout personnage dessiné par `hero` ou `face` est désigné automatiquement pendant le repérage.
+
+### Images 3D
+
+Dans le code, un émoji n'est qu'une clé : `emo('🎁', x, y, taille)` affiche `public/img/props/1f381.webp`. `node test/assets.js` échoue si une clé, un décor ou une matière n'a pas son image. Pour en ajouter, modéliser dans `tools/render/props_more.py` (ou `scenes.py`, `avatars.txt`), puis :
+
+```sh
+pip install bpy==5.3.1 pillow                                       # Python 3.13, rendu sur CPU
+cd tools/render
+python3 props.py /tmp/props; python3 heads.py /tmp/heads; python3 scenes.py /tmp/scenes   # suffixe « i/n » pour répartir, --essai pour un décor en brouillon
+node ../pack.mjs /tmp/props /tmp/heads /tmp/scenes                  # réécrit public/img en entier
+```
 
 `/tv?debug` expose `dbg.run('x')` et `dbg.speed` dans la console.
 
 ### Tests
 
-`npm run bots -- http://IP:8080/ 7` ajoute 7 joueurs simulés : utile pour essayer seul. `npm test` nécessite Playwright (parcours téléphone, puis tous les jeux en accéléré). `node test/scenes.js` capture tous les décors dans `test/out`.
+`npm run bots -- http://IP:8080/ 7` ajoute 7 joueurs simulés : utile pour essayer seul. `npm test` nécessite Playwright (parcours téléphone, puis tous les jeux en accéléré).
 
 ## Licences tierces
 
-Objets 3D : Microsoft Fluent Emoji (MIT). Polices : Lilita One et Fredoka (OFL 1.1). Textes dans `public/THIRD_PARTY.txt`, à conserver en cas de redistribution.
+Polices : Lilita One et Fredoka (OFL 1.1). Textes dans `public/THIRD_PARTY.txt`, à conserver en cas de redistribution.

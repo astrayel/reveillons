@@ -7,7 +7,7 @@ export function bots(url, n) {
     const bot = { ws, send, view: null, errors: [] }; let pad = null, held = null;
     ws.on('error', e => bot.errors.push(e.message));
     ws.on('open', () => send({ t: 'join', id: 'bot' + i, name: ['Alice', 'Bruno', 'Chloé', 'David', 'Emma', 'Félix', 'Gaston', 'Hélène'][i], av: R() * 129 | 0 }));
-    ws.on('message', d => { const m = JSON.parse(d); if (m.t !== 'v') return; bot.view = m; pad = m.k === 'pad' ? m.pad : null; if (m.k === 'intro') setTimeout(() => send({ t: 'ready' }), 300 + R() * 1500); });
+    ws.on('message', d => { const m = JSON.parse(d); if (m.t !== 'v') return; bot.view = m; pad = m.k === 'pad' ? m.pad : null; if (['intro', 'spot'].includes(m.k)) setTimeout(() => send({ t: 'ready' }), 300 + R() * 1500); });
     const id = setInterval(() => {
       if (!pad) return; const a = R() * 6.283;
       if (pad.stick && R() < .35) inp({ s: [Math.cos(a), Math.sin(a)] });
