@@ -55,7 +55,8 @@ async function selfie(f) {
 }
 
 // --- vues pilotées par la TV
-const emos = () => h('div', { className: 'emos' }, ...['😂', '👏', '😱', '😡', '🎉', '💩', '❤️', '🎅'].map(e => T('button', e, { onclick: () => send({ t: 'emo', e }) })));
+const REACT = ['😂', '😍', '😎', '🥳', '😜', '😇', '😈', '🤯', '😱', '😭', '😡', '🤢', '🥶', '😴', '💩', '👻', '👍', '👎', '👏', '❤️', '🔥', '🎉', '🎅', '👑'];
+const emos = () => h('div', { className: 'emos' }, ...REACT.map(e => T('button', e, { onclick: () => send({ t: 'emo', e }) })));
 const ready = s => h('button', { className: 'main', textContent: s, onclick: e => { e.target.disabled = true; e.target.replaceChildren(...rich('✅ Prêt')); buzz(20); send({ t: 'ready' }); } });
 const cmd = (c, o) => send({ t: 'cmd', c, ...o });
 function render(m) {
