@@ -1,6 +1,6 @@
 # Réveillon Party
 
-153 mini-jeux de moins d'une minute, 1 à 8 joueurs. La TV affiche et simule, les téléphones servent de manettes (navigateur, sans application).
+207 mini-jeux de moins d'une minute, 1 à 10 joueurs. La TV affiche et simule, les téléphones servent de manettes (navigateur, sans application).
 
 ## Lancer
 
@@ -13,7 +13,9 @@ Sans Docker : `npm ci && npm start` (Node ≥ 20.11).
 
 1. Fire TV, navigateur **Silk** : `http://<IP-LAN-du-serveur>:8080/tv`, puis OK sur la télécommande (active le son et le plein écran).
 2. Téléphones, sur le même LAN : scanner le QR code, choisir prénom et avatar.
-3. Le premier connecté est le « chef » 👑 : il lance un tournoi (5/10/15/25 jeux) ou une sélection, et peut mettre en pause, passer, arrêter ou retirer un joueur. « Réinitialiser », en bas de son menu, fait quitter tout le monde et efface les scores (⏹ d'abord si un jeu est en cours) ; chacun revient en appuyant sur JOUER.
+3. Le premier connecté est le « chef » 👑 : il lance un tournoi (5/10/15/25 jeux, ou le nombre de son choix) ou une sélection, et peut mettre en pause, passer, arrêter ou retirer un joueur. « Réinitialiser », en bas de son menu, fait quitter tout le monde et efface les scores (⏹ d'abord si un jeu est en cours) ; chacun revient en appuyant sur JOUER.
+
+Avant chaque jeu : la consigne avec un extrait vidéo, puis le terrain figé, où chacun essaie ses commandes et appuie sur PRÊT.
 
 Le QR code reprend l'URL ouverte par la TV : utiliser l'IP LAN, pas `localhost`. `PUBLIC_URL` permet de la forcer (nom DNS, reverse proxy ; relayer alors `/ws` en WebSocket).
 
@@ -33,9 +35,10 @@ Le QR code reprend l'URL ouverte par la TV : utiliser l'IP LAN, pas `localhost`.
 | `public/phone.js` | Profil et manettes (joystick, flèches, boutons, tir glissé, dessin, choix, curseur) |
 | `public/avatars.js` | Catalogue des 133 personnages |
 | `public/scenes.js` | Décors : une image par lieu, plus ampoules et neige animées |
-| `public/audio.js`, `public/audio/` | Lecture des 19 musiques et des bruitages |
+| `public/audio.js`, `public/audio/` | Lecture des 19 musiques, des bruitages (stéréo) et des ambiances par décor |
 | `tools/compose.py` | Partitions et synthèse → `public/audio` (`python3 tools/compose.py` ; numpy, scipy, ffmpeg) |
 | `public/img/`, `public/icons.js` | Objets, personnages, décors et matières 3D ; table caractère → image |
+| `public/video/`, `tools/film.mjs` | Extraits de la consigne, enregistrés dans le vrai moteur avec des joueurs simulés |
 | `tools/render/` | Modèles 3D (Blender en Python) d'où sortent toutes les images |
 
 Pas d'authentification : à garder sur le LAN. Les WebSockets d'une autre origine sont refusés.
@@ -48,6 +51,14 @@ game({ id: 'x', name: 'Nom', icon: '🎲', rule: 'Consigne', bg: 'village' /* pu
 ```
 
 `still(g, 'clé', () => …)` dessine une seule fois un élément fixe de la manche ; la couleur `'@bois'` (feutre, neige, glace, brique, metal, pierre) remplit un `rect` d'une matière. Tout personnage dessiné par `hero` ou `face` est désigné automatiquement pendant le repérage.
+
+`g.add` (points, enchaînements, pièces vers le bandeau), `g.boom`, `g.burst`, `g.hurt` et `g.kill` portent déjà effets visuels, sons et vibrations.
+
+Manettes communes : déplacement à gauche, actions à droite (vert, puis bleu). Réutiliser les verbes existants (`TIRER`, `SAUTER`, `FONCER`, `POSER`…) ; `'◀'` et `'▶'` s'affichent en grandes flèches.
+
+### Vidéos de la consigne
+
+`node tools/film.mjs x` enregistre le jeu `x` ; `manquants` complète, `i/n` répartit. À refaire quand un jeu change d'aspect. Nécessite Playwright et ffmpeg. Si les joueurs simulés ne comprennent pas le but, leur donner une cible dans `BUT`.
 
 ### Images 3D
 

@@ -2,5 +2,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="fonts.css"><style>
 html,body{margin:0;height:100%;background:#150c3a;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
 #go{position:fixed;inset:0;margin:auto;width:46vw;height:9vw;border:.5vw solid #fff;border-radius:5vw;background:linear-gradient(#ff6b7d,#e02c48 55%,#b3162f);color:#fff;font:400 3.6vw "Lilita One",system-ui;text-shadow:0 .3vw 0 #7a0f22;box-shadow:0 1vw 3vw #0009,0 0 0 100vmax #150c3ab0,inset 0 -.8vw 0 #7a0f2255;cursor:pointer;animation:p 1.4s ease-in-out infinite alternate}
-@keyframes p{to{transform:scale(1.05)}}</style></head>
-<body><canvas id="c"></canvas><button id="go" autofocus>Appuyez sur OK</button><script type="module" src="tv.js"></script></body></html>
+@keyframes p{to{transform:scale(1.05)}}
+#v{--u:calc(min(100vw,177.78vh)/1280);position:fixed;left:calc(50vw + var(--u)*-540);top:calc(50vh + var(--u)*-178);width:calc(var(--u)*496);height:calc(var(--u)*279);border-radius:calc(var(--u)*20);object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none}#v.on{opacity:1}</style></head>
+<body><canvas id="c"></canvas><video id="v" muted loop autoplay playsinline></video><button id="go" autofocus>Appuyez sur OK</button><script type="module" src="tv.js"></script></body></html>

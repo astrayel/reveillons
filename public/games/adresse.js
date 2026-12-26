@@ -27,7 +27,7 @@ game({ id: 'chamboule', name: 'Chamboule-tout', icon: '🥫', rule: 'Fais tomber
     g.bs.forEach(b => circ(lerp(b.x0, b.x1, b.t), lerp(b.y0, b.y1, b.t) - sin(b.t * PI) * 90, 22 - b.t * 9, '#fff', b.p.color, 5));
   } });
 
-game({ id: 'canards', name: 'Tir aux canards', icon: '🦆', rule: 'Vise au joystick et tire. Canard 1, oie dorée 5… mais jamais le Père Noël (−3) !', bg: 'foret', mu: 'fair', pad: { stick: 1, btns: ['FEU'] },
+game({ id: 'canards', name: 'Tir aux canards', icon: '🦆', rule: 'Vise au joystick et tire. Canard 1, oie dorée 5… mais jamais le Père Noël (−3) !', bg: 'foret', mu: 'fair', pad: { stick: 1, btns: ['TIRER'] },
   init(g) { spread(g, 400); g.o = []; g.n = 0; },
   down(g, p) { if (p.cd) return; p.cd = .28; p.fl = .1; snd('shoot'); const o = g.o.filter(o => !o.dn && hypot(o.x - p.x, o.y - p.y) < o.s * .62)[0]; if (o) { o.dn = 1; o.vy = -200; g.add(p, o.v, o.x, o.y); g.burst(o.x, o.y, '#ffe', 10); } },
   tick(g, dt) {
@@ -48,7 +48,7 @@ game({ id: 'basket', name: 'Panier de Noël', icon: '🏀', rule: 'Glisse pour l
   },
   draw(g) { const { x, y } = g.h; rect(x - 90, y - 120, 180, 110, '#fff', 10); outline(x - 35, y - 75, 70, 50, 6, '#e02c48', 6); g.bs.forEach(b => emo('🏀', b.x, b.y, 42, b.x / 40)); for (let i = 0; i <= 6; i++) line([[x - 55 + i * 18, y], [x - 34 + i * 11.5, y + 62]], '#fffc', 3); line([[x - 58, y], [x + 58, y]], '#ff5a1f', 11); g.P.forEach(p => { if (p.my < -.05 && p.mx !== undefined) range(9).forEach(i => { const t = i * .07; circ(p.x + p.mx * 1150 * t, p.y - 20 + p.my * 1300 * t + 625 * t * t, 5, p.color); }); hero(p); }); } });
 
-game({ id: 'archer', name: 'Archers du village', icon: '🎯', rule: 'Ton viseur tourne tout seul : appuie quand il passe au centre. 6 flèches.', bg: 'foret', mu: 'sneaky', time: 40, pad: { btns: ['TIRE'] },
+game({ id: 'archer', name: 'Archers du village', icon: '🎯', rule: 'Ton viseur tourne tout seul : appuie quand il passe au centre. 6 flèches.', bg: 'foret', mu: 'sneaky', time: 40, pad: { btns: ['TIRER'] },
   init(g) { g.P.forEach((p, i) => { p.f = [rnd(1.6, 2.1), rnd(2.2, 2.9), rnd(TAU), rnd(TAU)]; p.n = 6; p.ar = []; }); },
   down(g, p) { if (p.cd || !p.n) return; p.cd = .8; p.n--; const d = hypot(p.x - CX, p.y - CY), v = max(0, 10 - floor(d / 28)); p.ar.push([p.x, p.y]); snd('hit'); v ? g.add(p, v) : g.pop('Raté', p.x, p.y, p.color); if (g.P.every(o => !o.n)) g.T = min(g.T, g.t + 1.2); },
   tick(g) { for (const p of g.P) { const k = 1 + g.t * .012, [a, b, u, v] = p.f; p.x = CX + sin(g.t * a * k + u) * 250; p.y = CY + sin(g.t * b * k + v) * 250; } },
@@ -104,7 +104,7 @@ game({ id: 'taupes', name: 'Tape-lutins', icon: '🔨', rule: 'Tape la bonne cas
   draw(g) { range(9).forEach(i => { const x = CX + (i % 3 - 1) * 270, y = 230 + floor(i / 3) * 190, o = g.h[i]; oval(x, y + 28, 122, 50, '#f4f9ff'); oval(x, y + 25, 104, 39, '#2a1a4afe'); if (o) { const k = min(1, o.t * 7, (o.T - o.t) * 7); c.save(); c.beginPath(); c.rect(x - 110, y - 140, 220, 172); c.clip(); emo(o.k, x, y - 25 + (1 - k) * 100, 100); c.restore(); } text(i + 1, x + 95, y + 45, 26, '#ffe27a'); }); } });
 
 game({ id: 'cercle', name: 'Le cercle parfait', icon: '⭕', rule: 'Dessine un cercle d’un seul trait, le plus parfait possible. Ton meilleur essai compte.', bg: 'biblio', mu: 'puzzle', time: 32, pad: { touch: 1 },
-  init(g) { const n = g.N > 4 ? 4 : g.N; g.P.forEach((p, i) => { p.x = W / n * (i % n + .5); p.y = g.N > 4 ? 240 + floor(i / 4) * 310 : CY; p.pt = []; p.R = g.N > 4 ? 125 : min(150, W / n / 2 - 10); }); },
+  init(g) { const n = g.tiles(); g.P.forEach(p => { p.pt = []; p.R = min(g.N > 4 ? 125 : 150, W / n / 2 - 14); }); },
   touch(g, p, x, y, ph) {
     if (ph === 'start') p.pt = []; p.pt.push([x, y]); if (ph !== 'end' || p.pt.length < 12) return;
     const n = p.pt.length, L = p.pt.reduce((s, q, i) => s + (i ? hypot(q[0] - p.pt[i - 1][0], q[1] - p.pt[i - 1][1]) : 0), 0);
@@ -116,12 +116,12 @@ game({ id: 'cercle', name: 'Le cercle parfait', icon: '⭕', rule: 'Dessine un c
   draw(g) { g.P.forEach(p => { rect(p.x - p.R - 8, p.y - p.R - 8, p.R * 2 + 16, p.R * 2 + 16, '#0b1030b0', 22); if (p.pt.length > 1) line(p.pt.map(([x, y]) => [p.x + x * p.R, p.y + y * p.R]), p.color, 8); face(p, p.x - p.R + 20, p.y - p.R + 20, 22, { name: false }); if (p.last) text(p.last, p.x, p.y + p.R - 14, 28); }); } });
 
 game({ id: 'coffre', name: 'Perceurs de coffres', icon: '🔐', rule: 'Tourne le joystick pour trouver l’angle le plus chaud, puis appuie sur OUVRIR.', bg: 'atelier', mu: 'sneaky', pad: { stick: 1, btns: ['OUVRIR'] },
-  init(g) { const n = g.N > 4 ? 4 : g.N; g.P.forEach((p, i) => { p.x = W / n * (i % n + .5); p.y = g.N > 4 ? 235 + floor(i / 4) * 310 : CY; p.k = rnd(TAU); p.a = 0; }); },
+  init(g) { g.tiles(); g.P.forEach(p => { p.k = rnd(TAU); p.a = 0; }); },
   tick(g, dt) { for (const p of g.P) { if (hypot(p.sx, p.sy) > .5) p.a += angDiff(atan2(p.sy, p.sx), p.a) * min(1, dt * 8); p.ht = 1 - abs(angDiff(p.a, p.k)) / PI; if (p.ht > .94 && !p.hot) g.buzz(p, 40); p.hot = p.ht > .94; } },
   down(g, p) { if (p.cd) return; if (p.ht > .94) { g.add(p, 1); g.burst(p.x, p.y, '#ffd54a', 30, 400); p.k += rnd(1.2, 5); p.cd = .4; } else { p.cd = 1.5; snd('bad'); g.buzz(p, 200); } },
-  draw(g) { g.P.forEach(p => { const h = p.ht || 0, col = `hsl(${220 - 220 * h ** 2} 95% 55%)`; rect(p.x - 128, p.y - 128, 256, 256, '@metal', 22); rect(p.x - 116, p.y - 116, 232, 232, '@metal', 18); circ(p.x, p.y, 84, '#2b3350', col, 14); for (let i = 0; i < 24; i++) { const a = i * TAU / 24; line([[p.x + cos(a) * 66, p.y + sin(a) * 66], [p.x + cos(a) * 74, p.y + sin(a) * 74]], '#fff', 3); } line([[p.x, p.y], [p.x + cos(p.a) * 60, p.y + sin(p.a) * 60]], col, 12); face(p, p.x, p.y, 28, { name: false }); text(p.cd > .4 ? 'BLOQUÉ' : h > .94 ? 'BRÛLANT !' : h > .8 ? 'Chaud' : h > .55 ? 'Tiède' : 'Froid', p.x, p.y + 105, 24, col); }); } });
+  draw(g) { g.P.forEach(p => g.zoom(p, g.N > 8 ? .94 : 1, () => { const h = p.ht || 0, col = `hsl(${220 - 220 * h ** 2} 95% 55%)`; rect(p.x - 128, p.y - 128, 256, 256, '@metal', 22); rect(p.x - 116, p.y - 116, 232, 232, '@metal', 18); circ(p.x, p.y, 84, '#2b3350', col, 14); for (let i = 0; i < 24; i++) { const a = i * TAU / 24; line([[p.x + cos(a) * 66, p.y + sin(a) * 66], [p.x + cos(a) * 74, p.y + sin(a) * 74]], '#fff', 3); } line([[p.x, p.y], [p.x + cos(p.a) * 60, p.y + sin(p.a) * 60]], col, 12); face(p, p.x, p.y, 28, { name: false }); text(p.cd > .4 ? 'BLOQUÉ' : h > .94 ? 'BRÛLANT !' : h > .8 ? 'Chaud' : h > .55 ? 'Tiède' : 'Froid', p.x, p.y + 105, 24, col); })); } });
 
-game({ id: 'alunissage', name: 'Alunissage', icon: '🛸', rule: 'Pose-toi en douceur sur une plate-forme. Petite plate-forme = plus de points. Trop vite, ça casse !', bg: 'espace', mu: 'space', time: 50, pad: { stick: 1, btns: ['GAZ'] },
+game({ id: 'alunissage', name: 'Alunissage', icon: '🛸', rule: 'Pose-toi en douceur sur une plate-forme. Petite plate-forme = plus de points. Trop vite, ça casse !', bg: 'espace', mu: 'space', time: 50, pad: { stick: 1, btns: ['PROPULSER'] },
   init(g) { g.pads = [[90, 610, 190, 1], [380, 520, 100, 3], [600, 640, 150, 2], [840, 470, 70, 5], [1030, 590, 170, 1]]; g.gr = [[0, 560], [90, 610], [280, 610], [330, 560], [380, 520], [480, 520], [540, 600], [600, 640], [750, 640], [800, 540], [840, 470], [910, 470], [970, 560], [1030, 590], [1200, 590], [1280, 500]]; g.P.forEach((p, i) => this.re(g, p)); },
   re(g, p) { Object.assign(p, { x: W * (p.i + .5) / g.N, y: 140, vx: 0, vy: 0, r: 20, w: .5 }); },
   tick(g, dt) {
@@ -135,7 +135,7 @@ game({ id: 'alunissage', name: 'Alunissage', icon: '🛸', rule: 'Pose-toi en do
   },
   draw(g) { still(g, 'lune', () => { poly([[0, H + 9], ...g.gr, [W, H + 9]], '@pierre'); c.save(); c.beginPath(); c.moveTo(0, H); g.gr.forEach(q => c.lineTo(...q)); c.lineTo(W, H); c.clip(); c.fillStyle = grad(c, 0, 470, 0, H, [0, '#ffffff30'], [1, '#2a205a90']); c.fillRect(0, 400, W, H); range(22).forEach(i => { const x = i * 137 % W, y = 600 + i * 53 % 130, r = 12 + i * 7 % 26; oval(x, y, r, r * .45, '#6a6f98fe'); oval(x, y + 4, r * .85, r * .34, '#8a90b8fe'); }); c.restore(); }); g.pads.forEach(([x, y, w, v]) => { rect(x, y - 6, w, 12, '#2ed573', 6); text('×' + v, x + w / 2, y + 26, 26); }); g.P.forEach(p => { if (p.boom && p.w > 0) return; face(p, p.x, p.y - 4, 21); oval(p.x, p.y + 12, 38, 13, p.color); range(3).forEach(i => circ(p.x - 20 + i * 20, p.y + 14, 4, '#ffe9a0')); text(p.vy > 105 ? '⚠' : '', p.x + 40, p.y, 24, '#f55'); }); } });
 
-game({ id: 'sautski', name: 'Saut à ski', icon: '🎿', rule: 'Appuie juste au bout du tremplin… puis de nouveau juste avant de toucher la neige ! 3 sauts.', bg: 'aurore', mu: 'race', time: 36, pad: { btns: ['SAUTE'] },
+game({ id: 'sautski', name: 'Saut à ski', icon: '🎿', rule: 'Appuie juste au bout du tremplin… puis de nouveau juste avant de toucher la neige ! 3 sauts.', bg: 'aurore', mu: 'race', time: 36, pad: { btns: ['SAUTER'] },
   init(g) { g.k = 0; this.run(g); }, run(g) { g.s = 0; g.v = rnd(.32, .6); g.P.forEach(p => { p.q = null; p.tl = 0; p.f = 0; p.land = 0; }); },
   LIP: [560, 420], pos: s => [60 + 500 * s, 170 + 250 * (1 - (1 - s) ** 2)],
   down(g, p) { if (p.q === null && g.s < 1.12 && g.s > .5) { p.q = max(0, 1 - abs(g.s - 1) * 9); g.pop(p.q > .8 ? 'PARFAIT' : p.q > .4 ? 'Bien' : 'Bof', 560, 380 - p.i * 24, p.color, 22); snd('jump'); } else if (p.f > .3 && !p.land && !p.tl) p.tl = p.f; },
@@ -158,7 +158,7 @@ game({ id: 'artillerie', name: 'Artillerie des neiges', icon: '🏹', rule: 'Gli
     for (const p of g.A) { const y = this.gy(g, p.x) - p.r; p.vy = p.y < y ? p.vy + 900 * dt : 0; p.y = min(y, p.y + p.vy * dt); if (p.y > H - 30) g.kill(p); }
     g.bs = g.bs.filter(b => {
       b.vy += 620 * dt; b.vx += g.wd * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.x < -100 || b.x > W + 100) return false; const h = g.A.find(p => hypot(p.x - b.x, p.y - b.y) < p.r + 8 && p !== b.p); if (!h && b.y < this.gy(g, b.x)) return true;
-      snd('boom'); g.shake = .2; g.burst(b.x, b.y, '#ffb13c', 26, 420); g.gr = g.gr.map((y, i) => { const d = abs(i * 8 - b.x); return d < 55 ? min(H + 40, y + Math.sqrt(55 * 55 - d * d) * .8) : y; }); g.A.forEach(p => { if (hypot(p.x - b.x, p.y - b.y) < 66 && g.hurt(p, .8) && p !== b.p) b.p.score++; }); return false;
+      g.boom(b.x, b.y); g.gr = g.gr.map((y, i) => { const d = abs(i * 8 - b.x); return d < 55 ? min(H + 40, y + Math.sqrt(55 * 55 - d * d) * .8) : y; }); g.A.forEach(p => { if (hypot(p.x - b.x, p.y - b.y) < 66 && g.hurt(p, .8) && p !== b.p) b.p.score++; }); return false;
     });
   },
   draw(g) { poly([[0, H + 9], ...g.gr.map((y, i) => [i * 8, y]), [W, H + 9]], '@neige'); [[20, '#9cbfe428'], [60, '#6a98d040'], [120, '#3a68b050']].forEach(([d, k]) => poly([[0, H], ...g.gr.map((y, i) => [i * 8, y + d + sin(i * .3 + d) * 5]), [W, H]], k)); text('Vent ' + (g.wd < 0 ? '⬅' : '➡') + ' ' + abs(round(g.wd / 9)), CX, 112, 26); g.A.forEach(p => { if (p.mx !== undefined) range(8).forEach(i => { const t = i * .08; circ(p.x + p.mx * 980 * t, p.y - 14 + p.my * 980 * t + 310 * t * t, 5, p.color); }); hero(p); }); g.bs.forEach(b => circ(b.x, b.y, 9, '#222', b.p.color, 4)); } });
