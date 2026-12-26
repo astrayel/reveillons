@@ -282,7 +282,23 @@ def sfx():
         'win': mix(seq('brass', [67, 72, 76, 79], .11, .7), seq('glock', [79, 84, 88, 91], .11, .8, .8), np.pad(DR['y'](), (N(.33 * SR), 0))), 'whoosh': .6 * filt(noise(N(.6 * SR)), 300, 4500) * np.sin(np.linspace(0, np.pi, N(.6 * SR))) ** 3, 'pop': .8 * sweep(4200, 380, 1100, 50) * dec(4200, 34),
         'splash': mix(ns(.7, 500, 5200, 7, .01), .5 * ns(.3, 90, 900, 14)), 'freeze': mix(seq('glock', [96, 91, 98, 93], .04, .4, .7), .2 * ns(.4, 5000, 14000, 12)), 'star': seq('celesta', [84, 88, 91, 96, 100], .06, .8, 1.1), 'end': mix(seq('brass', [72, 72, 79], .13, .8), np.pad(DR['T'](), (N(.26 * SR), 0)), np.pad(DR['y'](), (N(.26 * SR), 0))),
         'bell': 1.2 * cached('celesta', 72, 1.2), 'kick': DR['k'](), 'jbell': DR['J'](), 'snare': DR['s'](),
+        'cheer': crowd(2.2), 'aww': voices([(330, 210), (290, 180), (392, 240), (250, 160)], 1.1), 'roll': np.concatenate([DR['s']()[:1500] * g for g in np.linspace(.25, 1, 42)]), 'heart': mix(sweep(7000, 95, 42, 20) * dec(7000, 18), np.pad(.7 * sweep(7000, 85, 40, 20) * dec(7000, 18), (N(.17 * SR), 0))),
+        'crunch': mix(ns(.09, 1800, 7000, 40), np.pad(.6 * ns(.07, 2500, 9000, 50), (1500, 0))), 'bounce': .8 * sweep(9000, 480, 130, 16) * dec(9000, 16), 'zap': np.tanh(3 * sweep(N(.35 * SR), 2600, 90, 9) * (1 + .8 * np.sin(np.arange(N(.35 * SR)) * 2 * np.pi * 70 / SR))) * dec(N(.35 * SR), 9) * .5,
+        'power': mix(seq('glock', [72, 76, 79, 84, 88], .045, .6), .3 * sweep(N(.4 * SR), 300, 1500, 7)[::-1] * env(N(.4 * SR), .05, .2)), 'slide': .5 * filt(noise(N(.5 * SR)), 1200, 6500) * np.sin(np.linspace(0, np.pi, N(.5 * SR))) ** 1.5, 'combo': seq('celesta', [79, 84, 91], .05, .5, 1.2), 'fuse': ns(.5, 3500, 12000, 3) * (.5 + .5 * rng.random(N(.5 * SR))),
     }
+# foule : voyelles glissées, sifflets et applaudissements
+def voices(l, d): n = int(d * SR); return .16 * mix(*[filt(np.sign(np.sin(2 * np.pi * np.cumsum(np.linspace(a, b, n) * (1 + .012 * np.sin(np.arange(n) * 34 / SR + a))) / SR)), 350, 1500) * env(n, .08, .4) for a, b in l])
+def claps(n, k): x = np.zeros(n); q = filt(noise(1400), 900, 5200) * dec(1400, 90); [x.__setitem__(slice(i, i + 1400), x[i:i + 1400] + q * rng.uniform(.2, 1)) for i in rng.integers(0, n - 1400, k)]; return x
+def crowd(d): n = int(d * SR); e = np.minimum(1, np.arange(n) / 6000) * np.linspace(1, 0, n) ** 1.1; return (.5 * claps(n, int(d * 95)) + voices([(rng.uniform(260, 520), rng.uniform(420, 720)) for _ in range(9)], d) * .8 + .1 * filt(noise(n), 500, 2500)) * e
+# ambiances en boucle : la fin est fondue dans le début
+def loop(x, f=SR): y = x[:-f].copy(); r = np.linspace(0, 1, f); y[:f] = y[:f] * r + x[-f:] * (1 - r); return y
+def slow(n, k, lo=.3): return lo + (1 - lo) * (.5 + .5 * sum(np.sin(2 * np.pi * np.arange(n) * j / n + rng.uniform(0, 6)) for j in range(1, k)) / (k - 1))
+def ambiences():
+    n = 9 * SR; crackle = np.zeros(n)
+    for i in rng.integers(0, n - 900, 150): crackle[i:i + 900] += filt(noise(900), 1500, 9000) * dec(900, 130) * rng.uniform(.1, 1)
+    drops = np.zeros(n)
+    for i in rng.integers(0, n - 9000, 9): drops[i:i + 9000] += sweep(9000, rng.uniform(900, 1700), 700, 30) * dec(9000, 14) * .5
+    return {'wind': filt(noise(n), 180, 900) * slow(n, 5) + .4 * filt(noise(n), 900, 1500) * slow(n, 7, 0), 'fire': .5 * filt(noise(n), 60, 420) * slow(n, 9, .6) + crackle, 'crowd': .5 * filt(noise(n), 250, 1100) * slow(n, 9, .6) + .1 * claps(n, 40), 'waves': filt(noise(n), 250, 2600) * slow(n, 4, .08), 'cave': .25 * filt(noise(n), 60, 260) + drops, 'hum': .5 * filt(noise(n), 50, 190) + .1 * np.sin(2 * np.pi * 55 * np.arange(n) / SR) * slow(n, 4)}
 def write(name, x, kbps):
     raw = np.clip(x.T * 32767, -32768, 32767).astype('<i2').tobytes()
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libopus', '-b:a', f'{kbps}k', '-map_metadata', '-1', '-fflags', '+bitexact', str(OUT / f'{name}.ogg')], input=raw, check=True)
@@ -291,6 +307,7 @@ def job(f):
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True); man = OUT / 'index.json'; idx = json.loads(man.read_text()) if man.exists() else {}
     with Pool() as p: idx['music'] = {**idx.get('music', {}), **{n: d for n, d, pk in p.imap(job, [f for f in MUSIC if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]]) if not print(f'{n:11} {d:6.1f} s  crête {pk:.2f}')}}
+    for k, x in ambiences().items(): x = loop(x); write('amb_' + k, np.stack([x, np.roll(x, SR * 3)]) * .5 / np.abs(x).max(), 48)
     pos, buf, idx['sfx'] = 0, [], {}
     for k, x in sfx().items():
         st = np.stack([x, x]); w = reverb(st * (0 if k in ('tap', 'tick') else .16))[:, :len(x) + SR // 2]; y = np.zeros_like(w); y[:, :len(x)] = st; y += w; y *= min(1, .85 / np.abs(y).max()) if k in ('boom', 'win', 'end') else .6 / np.abs(y).max()

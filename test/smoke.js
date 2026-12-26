@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { bots } from './bots.js';
-const { chromium } = createRequire('/')('playwright'), N = +process.argv[2] || 8, only = process.argv[3]?.split(',');
+const { chromium } = createRequire('/')('playwright'), N = +process.argv[2] || 10, only = process.argv[3]?.split(',');
 const PORT = process.env.PORT || 8099, URL_ = `http://127.0.0.1:${PORT}/`, wait = ms => new Promise(r => setTimeout(r, ms));
 mkdirSync('test/out', { recursive: true });
 const srv = spawn('node', ['server.js'], { env: { ...process.env, PORT }, stdio: 'inherit' }); await wait(700);

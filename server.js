@@ -7,9 +7,9 @@ import QRCode from 'qrcode';
 
 const { PORT = 8080, PUBLIC_URL = '', WIFI_SSID = '', WIFI_PASS = '' } = process.env;
 const ROOT = path.join(import.meta.dirname, 'public');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ogg': 'audio/ogg' };
-const BINARY = /^(image\/webp|font|audio)/;        // médias : mis en cache une journée, sans charset
-const MAX = 8;
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ogg': 'audio/ogg', '.webm': 'video/webm' };
+const BINARY = /^(image\/webp|font|audio|video)/;        // médias : mis en cache une journée, sans charset
+const MAX = 10;
 const esc = s => s.replace(/([\\;,":])/g, '\\$1');
 const wifi = WIFI_SSID && `WIFI:T:${WIFI_PASS ? 'WPA' : 'nopass'};S:${esc(WIFI_SSID)};P:${esc(WIFI_PASS)};;`;
 
@@ -43,7 +43,7 @@ const validAvatar = a => Number.isInteger(a) && a >= 0 && a < 1000
   || typeof a === 'string' && a.length < 60_000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a);
 
 function join(ws, m) {
-  const id = String(m.id).slice(0, 40), name = String(m.name ?? '').replace(/[\p{C}<>]/gu, '').trim().slice(0, 12);
+  const id = String(m.id).slice(0, 40), name = String(m.name ?? '').replace(/[\p{C}<>]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 32).trim();
   if (!name || !validAvatar(m.av)) return;
   if (m.auto && gone.has(id)) return send(ws, { t: 'kicked' });
   gone.delete(id);

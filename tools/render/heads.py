@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 GOLD, SNOW, INK, MOUTH = 'm:ffc23a', 's:f4f8ff', '1c1424', '6a1428'
 RAD = [.9, .88, 1.0]; FLAT = [None]                       # demi-axes de la tête en cours ; face plane éventuelle
-COLORS = 'ff4757 2e9bff 2ed573 ffc312 c56cf0 ff8c1a 18dcff ff7ac6'.split()
+COLORS = 'ff4757 2e9bff 2ed573 ffc312 c56cf0 ff8c1a 18dcff ff7ac6 f2f5ff a9714b'.split()
 
 def shape(x, y, z, flat=None): RAD[:] = x, y, z; FLAT[0] = flat
 def F(x, z): return FLAT[0] if FLAT[0] else -RAD[1] * max(.04, 1 - (x / RAD[0]) ** 2 - (z / RAD[2]) ** 2) ** .5

@@ -10,5 +10,6 @@ for (const [f, s] of src) {
   for (const [, l] of s.matchAll(/^(?:quiz|logic|most)\('\w+', '[^']*', '[^']*', '[^']*', '(\w+)'/gm)) need(`/img/bg/${l}.webp`, f);
 }
 AVATARS.forEach((_, i) => [undefined, 'ok', 'blink', 'ouch'].forEach(m => need(avatarURL(i, m), 'avatar')));
-for (let i = 0; i < 8; i++) for (const p of ['idle', 'a', 'b', 'up']) need(`/img/av/c${i}_${p}.webp`, 'corps');
+for (let i = 0; i < 10; i++) for (const p of ['idle', 'a', 'b', 'up']) need(`/img/av/c${i}_${p}.webp`, 'corps');
+for (const [f, s] of src) if (f.startsWith('games')) for (const [, a, b] of s.matchAll(/\bid: '(\w+)',|^(?:quiz|logic|most|pairs)\('(\w+)',/gm)) need(`/video/${a || b}.webm`, 'node tools/film.mjs');
 console.log(bad.length ? 'MANQUE\n' + [...new Set(bad)].join('\n') : 'OK'); process.exit(bad.length ? 1 : 0);
